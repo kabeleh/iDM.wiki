@@ -48,3 +48,6 @@ We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement th
     // printf(" Converged for rho_cdm in %d iterations to %e while H=%e \n", iter, rho_cdm_new, temp_H);
   }
 ```
+
+## Perturbations
+The DM perturbations are given by $\delta\rho=\rho_\text{CDM}\left(\frac{\delta n}{n}+\frac{m^\prime}{m}H^\prime\right)$ and implemented as the contribution `ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];` to `delta_cdm`, `ppw->delta_rho`, and `delta_rho_m`.
