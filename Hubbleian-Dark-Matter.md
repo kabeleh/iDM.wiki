@@ -2,10 +2,10 @@
 This model is inspired by swampland conjectures. By combining the weak gravity conjecture with the Festina Lente Bound, a constraint on the dark matter mass of $`m\geq\sqrt{3}H`$ can be obtained:
 
 ```math
-m^4\gtrsim6\left(gqM_\textnormal{P} H\right)^2
+m^4\gtrsim6\left(gqM H\right)^2
 ```
 ```math
-    m\leq\sqrt{2}gq\left(M_{\textnormal{P};d}\right)^{\frac{d-2}{2}}
+    m\leq\sqrt{2}gq\left(M\right)^{\frac{d-2}{2}}
 ```
 ```math
     \Rightarrow m\leq\sqrt{\frac{2}{6}}\frac{m^2}{H}
@@ -13,7 +13,7 @@ m^4\gtrsim6\left(gqM_\textnormal{P} H\right)^2
 ```math
     \Rightarrow m\geq\sqrt{3}H
 ```
-We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement this it into `CLASS` comes with a slight complication: $H$ depends on $\rho_\textnormal{CDM}$ itself. To find the correct value, we use an iterative approach that saturates when $H$ has the correct value. To achieve this, we added the following code above the line `pvecback[pba->index_bg_H] = sqrt(rho_tot - pba->K / a / a);` in `background.c`:
+We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement this it into `CLASS` comes with a slight complication: $H$ depends on the DM density $\rho$ itself. To find the correct value, we use an iterative approach that saturates when $H$ has the correct value. In order to achieve this, we added the following code above the line `pvecback[pba->index_bg_H] = sqrt(rho_tot - pba->K / a / a);` in `background.c`:
 
 ```C
   if (pba->has_cdm == _TRUE_ && pba->model_cdm == 1)
@@ -50,4 +50,12 @@ We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement th
 ```
 
 ## Perturbations
-The DM perturbations are given by $\delta\rho=\rho_\text{CDM}\left(\frac{\delta n}{n}+\frac{m^\prime}{m}H^\prime\right)$ and implemented as the contribution `ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];` to `delta_cdm`, `ppw->delta_rho`, and `delta_rho_m`.
+The DM perturbations are given by
+```math
+\delta\rho=\rho\left(\frac{\delta n}{n}+\frac{m\prime}{m}H\prime\right)
+```
+and implemented as the contribution
+```C
+ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];
+```
+to `delta_cdm`, `ppw->delta_rho`, and `delta_rho_m` in `perturbations.c`.
