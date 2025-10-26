@@ -13,7 +13,7 @@ m^4\gtrsim6\left(gqM_\textnormal{P} H\right)^2
 ```math
     \Rightarrow m\geq\sqrt{3}H
 ```
-We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement this it into `CLASS` comes with a slight complication: $H$ depends on $\rho_\textnormal{CDM}$ itself. To find the correct value, we use an iterative approach that saturates when H has the correct value:
+We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement this it into `CLASS` comes with a slight complication: $H$ depends on $\rho_\textnormal{CDM}$ itself. To find the correct value, we use an iterative approach that saturates when $H$ has the correct value:
 
 ```C
   if (pba->has_cdm == _TRUE_ && pba->model_cdm == 1)
