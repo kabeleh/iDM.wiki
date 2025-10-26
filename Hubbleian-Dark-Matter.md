@@ -1,4 +1,3 @@
-# Hubbleian Dark Matter
 This model is inspired by swampland conjectures. By combining the weak gravity conjecture with the Festina Lente Bound, a constraint on the dark matter mass of $`m\geq\sqrt{3}H`$ can be obtained:
 
 ```math
