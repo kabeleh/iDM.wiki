@@ -3,7 +3,10 @@ This model is inspired by swampland conjectures. By combining the weak gravity c
 
 ```math
 m^4\gtrsim6\left(gqM_\textnormal{P} H\right)^2\\
+
     m\leq\sqrt{2}gq\left(M_{\textnormal{P};d}\right)^{\frac{d-2}{2}}\\
+
     \Rightarrow m\leq\sqrt{\frac{2}{6}}\frac{m^2}{H}\\
+
     \Rightarrow m\geq\sqrt{3}H
 ```
