@@ -5,8 +5,8 @@ double cdm_c;  // constant in the hyperbolic DM model
 ```
 `model_cdm` can take three values: 
 * 0, which is the default value and corresponds to CDM
-* 1, which corresponds to Hubbleian DM and is set by using any word that starts with _h_ or _H_
-* 2, which corresponds to DM that depends on the scalar field and is set by any word that starts with _i_ or _I_
+* 1, which corresponds to Hubbleian DM and is set by using any word that starts with _h_ or _H_ in the `*.ini`-file
+* 2, which corresponds to DM that depends on the scalar field and is set by any word that starts with _i_ or _I_ in the `*.ini`-file
 
 `cdm_c` corresponds to the constant $\mathfrak{c}$ in the expression
 ```math
