@@ -1,4 +1,8 @@
-`background.c`
+The interacting DM model has a DM mass given by
+```math
+m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]
+```
+and is implemented in `background.c` as
 ```C
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
