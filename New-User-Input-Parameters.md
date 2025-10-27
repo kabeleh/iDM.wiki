@@ -13,7 +13,7 @@ double cdm_c;  // constant in the hyperbolic DM model
 m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 ```
 
-Furthermore, I implemented changes to the scalar field parameters, which also govern the generalised coupling between DM and DE. For scalar fields, `CLASS` takes all input parameters as a comma-separated list from a single line. I extended this line to obtain all 4 free constants in the scalar field potential, the 6 free coupling parameters between DM and DE, as well as the initial field values for $\phi$ and $\phi^\prime$:
+Furthermore, I implemented changes to the scalar field parameters, which also govern the generalised coupling between DM and DE. For scalar fields, `CLASS` takes all input parameters as a comma-separated list from a single line. I extended this line to obtain all 4 free constants in the scalar field potential, the 6 free coupling parameters between DM and DE, as well as the initial field values for $\phi$ and $\phi\prime$:
 ```
 #        The scalar field parameters are given as a list of parameters with the following format:
 #        [0]     = c_1
