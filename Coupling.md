@@ -39,7 +39,11 @@ double coupling_scf(
 }
 ```
 The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are user-defined numbers that are read from the `*.ini`-file respectively set through the python wrapper.
-The coupling depends on the derivative of the DM density with respect to the scalar field, $\rho\prime$, which is computed 
+
+The coupling depends on the derivative of the DM density with respect to the scalar field, $\rho\prime$. For our function
+```math
+m\left(\phi\right)&=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]
+```
 
 ```C
 // Derivative of rho_cdm wrt scalar field phi
