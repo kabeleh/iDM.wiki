@@ -28,5 +28,5 @@ Furthermore, I implemented changes to the scalar field parameters, which also go
 #        [9]     = coupling_exponent_2
 #        [10]    = phi_ini
 #        [11]    = phi_prime_ini
-scf_parameters = 1.0, 2.0, 3.0, 4.0, 0.1, 0.2, 0.3, 0.4, 1e-1, 1e-2, 10.0, 1.0
+scf_parameters = 1.0, 2.0, 3.0, 4.0, 0.1, 0.2, 0.3, 0.4, e-1, e-2, 10.0, 1.0
 ```
