@@ -2,5 +2,61 @@ The general function for a coupling between dark matter and dark energy is
 ```math
 \Xi=\frac{3H}{\left(\rho_\textnormal{DM}+\rho_\textnormal{DE}\right)^{l-1}}
 \left(\mathfrak{a}\rho_\textnormal{DE}^{l-k}\cdot\rho_\textnormal{DM}^k+\mathfrak{b}\rho_\textnormal{DM}^{l-k}\cdot\rho_\textnormal{DE}^k\right)
-    +\dot{\phi}\left(\frac{\mathfrak{c}\rho_\textnormal{DM}}{M}+\mathfrak{d}\rho_\textnormal{DM}\prime\right)
+    +\dot{\phi}\left(\frac{\mathfrak{c}\rho_\textnormal{DM}}{M}+\mathfrak{d}\rho_\textnormal{DM}\prime\right).
+```
+This can be added to the scalar field potential to get an effective potential $V_\textnormal{eff}\prime=V\prime+\Xi/\dot{\phi}$. To achieve this, we implemented the general coupling function into `background.c` as
+```C
+// General coupling function Xi/phi' that can be added to V' to get V'_eff including a general coupling between DE and DM
+double coupling_scf(
+    struct background *pba,
+    double rho_cdm_prime, // derivative of dark matter density wrt scalar field respectively H
+    double *pvecback)
+{
+  /*
+   * The scalar field parameters are given as a list of parameters with the following format:
+   * [0]     = c_1
+   * [1]     = c_2
+   * [2]     = c_3
+   * [3]     = c_4
+   * [4]     = q_1 (coupling)
+   * [5]     = q_2
+   * [6]     = q_3
+   * [7]     = q_4
+   * [8]     = coupling_exponent_1
+   * [9]     = coupling_exponent_2
+   * [10]    = phi_ini
+   * [11]    = phi_prime_ini
+   *
+   * This function returns Xi/phi' right away, and can be added to V' without dividing by phi' again.
+   */
+  double q1 = pba->scf_parameters[pba->scf_parameters_size - 8];
+  double q2 = pba->scf_parameters[pba->scf_parameters_size - 7];
+  double q3 = pba->scf_parameters[pba->scf_parameters_size - 6];
+  double q4 = pba->scf_parameters[pba->scf_parameters_size - 5];
+  double exp1 = pba->scf_parameters[pba->scf_parameters_size - 4];
+  double exp2 = pba->scf_parameters[pba->scf_parameters_size - 3];
+  return 3 * (pvecback[pba->index_bg_H] / pow(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_scf], exp1 - 1)) * (q1 * pow(pvecback[pba->index_bg_rho_scf], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_cdm], exp2) + q2 * pow(pvecback[pba->index_bg_rho_cdm], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_scf], exp2)) / pvecback[pba->index_bg_phi_prime_scf] + q3 * pvecback[pba->index_bg_rho_cdm] + q4 * rho_cdm_prime;
+}
+```
+The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are user-defined numbers that are read from the `*.ini`-file respectively set through the python wrapper.
+The coupling depends on the derivative of the DM density with respect to the scalar field, $\rho\prime$, which is computed 
+
+```C
+// Derivative of rho_cdm wrt scalar field phi
+double rho_cdm_prime(
+    struct background *pba,
+    double phi,
+    double *pvecback)
+{
+  if (pba->model_cdm == 2) // Interacting DM model
+  {
+    return -2 * pba->cdm_c * pvecback[pba->index_bg_rho_cdm] / (1 + exp(-2 * pba->cdm_c * phi));
+  }
+  // else if (pba->model_cdm == 1) // Hubbleian DM model: rho_cdm_prime is wrt the scalar field, since it's for the coupling. d rho / d H is not coupled to the scalar field.
+  // {
+  //   return 0.0; // pvecback[pba->index_bg_rho_cdm] / pvecback[pba->index_bg_H] * pvecback[pba->index_bg_H_prime];
+  // }
+  else
+    return 0.;
+}
 ```
