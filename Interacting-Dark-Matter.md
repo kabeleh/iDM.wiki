@@ -3,6 +3,29 @@
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
 
+The Klein–Gordon equation (KGE) is modified if the DM mass depends on the scalar field. The correct KGE is
+```math
+\ddot{\phi}+2aH\dot{\phi}+a\cdot a\cdot V\prime+a\cdot a\cdot\rho\prime=0,
+```
+and is added in `background.c` as follows:
+```C
+if (pba->has_scf == _TRUE_)
+  {
+    /** - Scalar field equation: \f$ \phi'' + 2 a H \phi' + a^2 dV = 0 \f$  (note H is wrt cosmological time)
+        written as \f$ d\phi/dlna = phi' / (aH) \f$ and \f$ d\phi'/dlna = -2*phi' - (a/H) dV \f$ */
+    dy[pba->index_bi_phi_scf] = y[pba->index_bi_phi_prime_scf] / a / H;
+    if (pba->model_cdm == 2)
+    {
+      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * dV_scf(pba, y[pba->index_bi_phi_scf], pvecback) / H // KBL: Added pvecback in dV_scf for coupling
+                                        - a * rho_cdm_prime(pba, y[pba->index_bi_phi_scf], pvecback) / H;                             // rho_cdm_prime is part of the Klein–Gordon equation
+    }
+    else
+    {
+      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * dV_scf(pba, y[pba->index_bi_phi_scf], pvecback) / H;
+    }
+  }
+```
+
 # Pertubrations
 
 `pertubrations.c`
