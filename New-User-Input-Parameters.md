@@ -8,9 +8,9 @@ double cdm_c;  // constant in the hyperbolic DM model
 * 1, which corresponds to Hubbleian DM and is set by using any word that starts with _h_ or _H_
 * 2, which corresponds to DM that depends on the scalar field and is set by any word that starts with _i_ or _I_
 
-`cdm_c` corresponds to the constant in the expression
+`cdm_c` corresponds to the constant $\mathfrak{c}$ in the expression
 ```math
-m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]
+m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 ```
 
 Furthermore, I implemented changes to the scalar field parameters, which also govern the generalised coupling between DM and DE. For scalar fields, `CLASS` takes all input parameters as a comma-separated list from a single line. I extended this line to obtain all 4 free constants in the scalar field potential, the 6 free coupling parameters between DM and DE, as well as the initial field values for $\phi$ and $\phi^\prime$:
