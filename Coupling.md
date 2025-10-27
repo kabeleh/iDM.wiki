@@ -42,9 +42,17 @@ The values of $H$, as well as the DM and scalar field densities $\rho$ are inter
 
 The coupling depends on the derivative of the DM density with respect to the scalar field, $\rho\prime$. For our function
 ```math
-m\left(\phi\right)&=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]
+m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right],
 ```
-
+the derivative is given by
+```math
+m\prime=-2m_0\mathfrak{c}/\left(1+\cosh\left(2\mathfrak{c}\phi\right)\right).
+```
+Since $m$ is not part of the CLASS code, we express the derivative in terms of the DM density by using $\rho=mn$ with $n$ the number density that will cancel out, and expressing $\rho\prime$ as 
+```math
+\frac{\rho\prime}{\rho}\rho=-2 c/\left(1 + \exp\left(-2 c \phi\right)\right).
+```
+This is then implemented in `background.c`:
 ```C
 // Derivative of rho_cdm wrt scalar field phi
 double rho_cdm_prime(
