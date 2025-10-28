@@ -50,7 +50,7 @@ m\prime=\frac{-2m_0\mathfrak{c}}{1+\cosh\left(2\mathfrak{c}\phi\right)}.
 ```
 Since $m$ is not part of the CLASS code, we express the derivative in terms of the DM density by using $\rho=mn$ with $n$ the number density that will cancel out, and expressing $\rho\prime$ as 
 ```math
-\frac{\rho\prime}{\rho}\rho=\frac{-2 c}{1 + \exp\left(-2 c \phi\right)}.
+\frac{\rho\prime}{\rho}\rho=-c\left(1+\tanh\left(c\phi\right)\right)\rho.
 ```
 This is then implemented in `background.c`:
 ```C
@@ -62,7 +62,7 @@ double rho_cdm_prime(
 {
   if (pba->model_cdm == 2) // Interacting DM model
   {
-    return -2 * pba->cdm_c * pvecback[pba->index_bg_rho_cdm] / (1 + exp(-2 * pba->cdm_c * phi));
+    return -pba->cdm_c * (1 + tanh(pba->cdm_c * phi)) * pvecback[pba->index_bg_rho_cdm];
   }
   // else if (pba->model_cdm == 1) // Hubbleian DM model: rho_cdm_prime is wrt the scalar field, since it's for the coupling. d rho / d H is not coupled to the scalar field.
   // {
