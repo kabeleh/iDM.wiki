@@ -72,3 +72,4 @@ double rho_cdm_prime(
     return 0.;
 }
 ```
+For performance reasons, we deliberately choose the `tanh()` function, which is numerically faster than an expansion into exponentials.
