@@ -76,4 +76,4 @@ For performance reasons, we deliberately choose the `tanh()` function, which is 
 
 
 ***
-$^1$: In the code we use `q_1`–`q_4` for the coupling constants, as we use $q_1$ to $q_4$ in a Fraktur typeface in our thesis. However, the `MathJax` rendering for subscripts is hard to read, and the Fraktur typeface is not supported either. Therefore, we use $a$–$d$ on this page for the coupling constants.
+$^1$: In the code we use `q_1`–`q_4` for the coupling constants, as we use $q_1$ to $q_4$ in a Fraktur typeface in our thesis. However, the `MathJax` rendering for subscripts is hard to read, and the Fraktur typeface is not supported either. Therefore, we use $a-d$ on this page for the coupling constants.
