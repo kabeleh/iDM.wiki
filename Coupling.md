@@ -38,7 +38,8 @@ double coupling_scf(
   return 3 * (pvecback[pba->index_bg_H] / pow(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_scf], exp1 - 1)) * (q1 * pow(pvecback[pba->index_bg_rho_scf], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_cdm], exp2) + q2 * pow(pvecback[pba->index_bg_rho_cdm], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_scf], exp2)) / pvecback[pba->index_bg_phi_prime_scf] + q3 * pvecback[pba->index_bg_rho_cdm] + q4 * rho_cdm_prime;
 }
 ```
-The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are [user-defined numbers](https://github.com/kabeleh/iDM/wiki/New-User-Input-Parameters) that are read from the `*.ini`-file respectively set through the python wrapper.
+The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are [user-defined numbers](https://github.com/kabeleh/iDM/wiki/New-User-Input-Parameters) that are read from the `*.ini`-file respectively set through the python wrapper.[^1]
+[^1]: In the code we use `q_1`–`q_4` for the coupling constants, as we use $q_1$ to $q_4$ in a Fraktur typeface in our thesis. However, the `MathJax` rendering for subscripts is hard to read, and the Fraktur typeface is not supported either. Therefore, we use $a$–$d$ on this page for the coupling constants.
 
 If the DM mass depends on the scalar field, there is an additional coupling term depending on the derivative of the DM density with respect to the scalar field, $\rho\prime$. For our distance conjecture–inspired DM mass function
 ```math
