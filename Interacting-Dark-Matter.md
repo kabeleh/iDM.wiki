@@ -9,9 +9,21 @@ pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) 
 
 The Klein–Gordon equation (KGE) is modified if the DM mass depends on the scalar field. The correct KGE is
 ```math
-\ddot{\phi}+2aH\dot{\phi}+a\cdot a\cdot V\prime+a\cdot a\cdot\rho\prime=0,
+\ddot{\phi}+2aH\dot{\phi}+a^2 V\prime+a^2\rho\prime=0.
 ```
-and is added in `background.c` as follows:
+This is a second-order ordinary differential equation (ODE). Numerically, it is more performative to split this into a system of two first-order ODEs. Furthermore, it is also faster to express time derivatives in terms of $e$-folds, i.e. to use
+```math
+\frac{\partial}{\partial t}=aH\frac{\partial}{\partial{\ln a}}.
+```
+This yields
+```math
+\frac{\partial\phi}{\partial{\ln a}}=\frac{\dot{\phi}}{aH}
+```
+
+```math
+\frac{\partial\dot{\phi}}{\partial{\ln a}}=-2\dot{\phi}-\frac{a}{H}\left(V^\prime+\rho^\prime\right)
+```
+and is implemented in `background.c` as follows:
 ```C
 if (pba->has_scf == _TRUE_)
   {
