@@ -45,6 +45,8 @@ if (pba->has_scf == _TRUE_)
 ```
 
 # Pertubrations
+We derive all perturbation equation in the commented `Mathematica` notebooks. Here, we demonstrate the implementations into `CLASS`.
+The perturbed Klein–Gordon equation
 
 `pertubrations.c`
 ```C
