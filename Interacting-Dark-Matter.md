@@ -7,6 +7,8 @@ and is implemented in `background.c` as
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
 
+# Background Equations
+## Klein–Gordon Equation
 The Klein–Gordon equation (KGE) is modified if the DM mass depends on the scalar field. The correct KGE is
 ```math
 \ddot{\phi}+2aH\dot{\phi}+a^2 V\prime+a^2\rho\prime=0.
