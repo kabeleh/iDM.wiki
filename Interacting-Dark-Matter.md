@@ -8,7 +8,9 @@ and is implemented in `background.c` as
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
 # Equations of Motion
-The general equations of motion are derived in an abstract, metric-independent way in the comprehensively annotated `Mathematica` notebook `xPert.nb`. To implement the equations into `CLASS`, the equations had to be expressed for a flat metric and a gauge. We implemented everything in the Newtonian gauge, as this one allows for a numerically vanishing dark matter mass. The Newtonian gauge assured numerical stability in this edge case. Furthermore, time derivatives are expressed as derivatives with respect to the logarithm of the scale factor, as it is computationally favourable to compute in terms of $e$-foldings, i.e. the replacement 
+The general equations of motion are derived in an abstract, metric-independent way in the comprehensively annotated `Mathematica` notebook `xPert.nb`. To implement the equations into `CLASS`, the equations had to be expressed for a flat metric and a gauge. To achieve this, we have a second `Mathematica` notebook, using `xPand`, where we can choose a metric as well as a gauge to express our equations.
+
+We implemented everything in the Newtonian gauge, as this one allows for a numerically vanishing dark matter mass. The Newtonian gauge assures numerical stability in this edge case. Furthermore, time derivatives are expressed as derivatives with respect to the logarithm of the scale factor, as it is computationally favourable to compute in terms of $e$-foldings, i.e. the replacement 
 ```math
 \frac{\partial}{\partial t}=aH\frac{\partial}{\partial{\ln a}}
 ```
