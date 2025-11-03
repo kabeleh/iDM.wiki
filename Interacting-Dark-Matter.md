@@ -58,7 +58,7 @@ The perturbed Klein–Gordon equation is given by
 ```math
 0=\left(-\rho{\prime\prime}-V{\prime\prime}+\square\right)\delta\phi-m\prime\cdot\delta_n+\left(\frac{1}{2}\nabla_\mu h^\nu_\nu-\nabla_\nu h^\nu_\mu\right)\nabla^\mu\phi-h^{\mu\nu}\nabla_{\mu\nu}\phi
 ```
-with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu} the metric perturbation.
+with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation.
 
 `pertubrations.c`
 ```C
