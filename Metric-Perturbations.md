@@ -10,7 +10,7 @@ g^{ij}=\frac{1}{a^2}\left(\eta^{ij}-2\left(-\Phi\eta^{ij}+E_{,i|j}+c^{(v)}_{(i|j
 ```
 * $i$ and $j$ indices run from 1 to 3, $\mu$ and $\nu$ from 0 to 3,
 * a comma represents a partial derivative (e.g. $B_{,i}$ is the gradient of the scalar $B$),
-* a vertical bar a covariant derivative with respect to the 3-metric $\eta_{ij}$,
+* a vertical bar represents a covariant derivative with respect to the 3-metric $\eta_{ij}$,
 * $(i|j)$ is a symmetrisation (e.g. $`c^{(v)}_{(i|j)}=\left(c^{(v)}_{i|j}+c^{(v)}_{j|i}\right)/2`$)
 * the tensor $`c^{(t)}_{ij}`$ is symmetric ($`c^{(t)}_{ij}=c^{(t)}_{ji}`$), traceless ($`c^{(t)i}_{i}=0`$), and divergence free ($`c^{(t)j}_{i|j}=0`$)
 * the vector $b_i^{(v)}$ is divergence free ($`b_{|i}^{(v)i}=0`$)
