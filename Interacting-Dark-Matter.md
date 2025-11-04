@@ -58,7 +58,7 @@ The perturbed Klein–Gordon equation is given by
 ```math
 0=\left(-\rho{\prime\prime}-V{\prime\prime}+\square\right)\delta\phi-m\prime\cdot\delta_n+\left(\frac{1}{2}\nabla_\mu h^\nu_\nu-\nabla_\nu h^\nu_\mu\right)\nabla^\mu\phi-h^{\mu\nu}\nabla_{\mu\nu}\phi
 ```
-with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation.
+with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation. To implement this equation into `CLASS`, we have to express the equation in a gauge. We choose the Newtonian gauge, which has the advantage of being numerically stable even if the DM density should vanish, yet present the complication that a time derivative of the metric perturbation `\Psi` appears, which is not implemented in `CLASS`.
 
 `pertubrations.c`
 ```C
