@@ -7,7 +7,7 @@ and is implemented in `background.c` as
 ```C
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
-# Equations of Motion
+# Background Equations of Motion
 The general equations of motion are derived in an abstract, metric-independent way in the comprehensively annotated `Mathematica` notebook `xPert.nb`. To implement the equations into `CLASS`, the equations had to be expressed for a flat metric and a gauge. To achieve this, we have a second `Mathematica` notebook, using `xPand`, where we can choose a metric as well as a gauge to express our equations.
 
 We implemented everything in the Newtonian gauge, as this one allows for a numerically vanishing dark matter mass. The Newtonian gauge assures numerical stability in this edge case. Furthermore, time derivatives are expressed as derivatives with respect to the logarithm of the scale factor, as it is computationally favourable to compute in terms of $e$-foldings, i.e. the replacement 
@@ -54,6 +54,8 @@ and is implemented in `background.c` as follows:
 
 # Perturbations
 We derive all perturbation equation in the commented `Mathematica` notebooks. Here, we demonstrate the implementations into `CLASS`.
+
+## Klein–Gordon Perturbations
 The perturbed Klein–Gordon equation is given by
 ```math
 0=\left(-\rho{\prime\prime}-V{\prime\prime}+\square\right)\delta\phi-m\prime\cdot\delta_n+\left(\frac{1}{2}\nabla_\mu h^\nu_\nu-\nabla_\nu h^\nu_\mu\right)\nabla^\mu\phi-h^{\mu\nu}\nabla_{\mu\nu}\phi
@@ -87,7 +89,7 @@ dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_
                                            + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]))));                                                                                                                                                                                                                                                                                                                                                                                                           //-2a^2 psi * (V' + m' n), Psi in CLASS = phi in xPand
       }
 ```
-For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that would be there otherwise. For example, the change in scalar field density an pressure change from 
+For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that would be there otherwise. For example, the change in scalar field density and pressure change from 
 ```C
 delta_rho_scf = 1. / 3. *
                         (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_phi_prime_scf] + ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf] - 1. / a2 * pow(ppw->pvecback[pba->index_bg_phi_prime_scf], 2) * psi); 
@@ -102,6 +104,21 @@ delta_p_scf = 1. / 3. *
                       (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] - ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]);
       
 ```
+## Velocity Dispersion Equation
+From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
+```math
+0=\partial_\eta\theta+\mathcal{H}\theta+\box\varphi+\frac{m^\prime}{m}\left(\theta\partial_\eta\phi+\box\delta\phi\right)+\left(\mathcal{H}+\frac{m^\prime}{m}\partial_\eta\phi+\partial_\eta\right)\beta^{|i}_{|i}
+```
+In `CLASS`, we implement this equation as
+```C
+dy[pv->index_pt_theta_cdm] = -a_prime_over_a * y[pv->index_pt_theta_cdm] + metric_euler; /* cdm velocity */
+        // KBL scalar field interaction contribution
+        if (pba->model_cdm == 2)
+        {
+          dy[pv->index_pt_theta_cdm] += (pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * (k2 * y[pv->index_pt_phi_scf] + y[pv->index_pt_theta_cdm] * pvecback[pba->index_bg_phi_prime_scf]);
+        }
+```
+
 ```C
 if (pba->has_cdm == _TRUE_)
       {
