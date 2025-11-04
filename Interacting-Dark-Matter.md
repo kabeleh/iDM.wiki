@@ -58,9 +58,40 @@ The perturbed Klein–Gordon equation is given by
 ```math
 0=\left(-\rho{\prime\prime}-V{\prime\prime}+\square\right)\delta\phi-m\prime\cdot\delta_n+\left(\frac{1}{2}\nabla_\mu h^\nu_\nu-\nabla_\nu h^\nu_\mu\right)\nabla^\mu\phi-h^{\mu\nu}\nabla_{\mu\nu}\phi
 ```
-with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation. To implement this equation into `CLASS`, we have to express the equation in a gauge. We choose the Newtonian gauge, which has the advantage of being numerically stable even if the DM density should vanish, yet present the complication that a time derivative of the metric perturbation `\Psi` appears, which is not implemented in `CLASS`.
+with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation.
 
-`pertubrations.c`
+To implement this equation into `CLASS`, we have to express the equation in a gauge. We choose the Newtonian gauge, which has the advantage of being numerically stable even if the DM density should vanish, yet present the complication that a derivative of the metric perturbation $`\Psi`$ appears, which is not implemented in `CLASS`. We chose to solve this numerically, rather than changing the code about metric perturbations, and introduced the scalar field momentum $p=\dot{\delta\phi}-\Psi\dot{\phi}$. If we take the time-derivative of the scalar field momentum, we obtain $\dot{p}=\ddot{\delta\phi}-\dot{\Psi}\dot{\phi}-\Psi\ddot{\phi}$. This contains the term $\ddot{\phi}$ from our perturbed Klein–Gordon equation, and allows us to express the second-order Klein–Gordon ODE as the following system of two first-order ODEs:
+```math
+\dot {\delta\phi} = p + \varphi\dot{\phi}
+```
+```math
+\dot{p} = \ddot{\delta\phi} - \dot{\Psi}\dot{\phi} -\Psi\ddot{\phi}
+```
+```math
+\quad=-2 \mathcal{H} p-\left(a^2V{\prime\prime}+a^2m{\prime\prime}n-\partial_i\partial^i\right)\delta\phi-a^2m\prime\delta n+3\dot{\varphi}\dot{\phi}-a^2\Psi\left(V\prime+m\prime n \right)
+```
+This is implemented in `pertubrations.c` as 
+```C
+dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_prime_scf] * pvecmetric[ppw->index_mt_psi];
+
+      /** - ----> Klein Gordon equation **/
+
+      dy[pv->index_pt_mom_scf] = -2. * a_prime_over_a * y[pv->index_pt_mom_scf]                          //-2Hp
+                                 - y[pv->index_pt_phi_scf] * (k2 + a2 * pvecback[pba->index_bg_ddV_scf]) // -(k^2 + a^2 d^2V) delta_phi
+                                 - metric_continuity * pvecback[pba->index_bg_phi_prime_scf]             // +3 Psi * phi_prime (Psi in xPand = phi in CLASS)
+                                 - a2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_dV_scf];  // -a^2 Psi V' (phi in xPand = psi in CLASS)
+      if (pba->model_cdm == 2)                                                                           // KBL: for interacting DM, additional terms appear in the KG perturbation equation
+      {
+        dy[pv->index_pt_mom_scf] += -a2 * (pvecback[pba->index_bg_rho_cdm] * ((16 * pba->cdm_c * pba->cdm_c * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * sinh(pba->cdm_c * pvecback[pba->index_bg_phi_scf])) / (6 * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * cos(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) + 2 * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * cos(3 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - 2 * sinh(2 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - sinh(4 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]))) * y[pv->index_pt_phi_scf] // -a^2 m'' n delta_phi
+                                           - 2 * pba->cdm_c / (1 + cosh(2 * pba->cdm_c * pvecback[pba->index_bg_phi_scf])) * y[pv->index_pt_delta_cdm]                                                                                                                                                                                                                                                                                                                                                                                                                                                  // -a^2 m' delta_n);
+                                           + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]))));                                                                                                                                                                                                                                                                                                                                                                                                           //-2a^2 psi * (V' + m' n), Psi in CLASS = phi in xPand
+      }
+```
+
+
+
+
+
 ```C
 if (pba->has_cdm == _TRUE_)
       {
