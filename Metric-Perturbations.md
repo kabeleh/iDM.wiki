@@ -15,5 +15,6 @@ g^{ij}=\frac{1}{a^2}\left(\eta^{ij}-2\left(-\Phi\eta^{ij}+E_{,i|j}+c^{(v)}_{(i|j
 * the tensor $`c^{(t)}_{ij}`$ is symmetric ($`c^{(t)}_{ij}=c^{(t)}_{ji}`$), traceless ($`c^{(t)i}_{i}=0`$), and divergence free ($`c^{(t)j}_{i|j}=0`$)
 * the vector $b_i^{(v)}$ is divergence free ($`b_{|i}^{(v)i}=0`$)
 * In the Newtonian gauge, the scalars $E$ and $B$ are chosen to vanish.
+
 Please note that in our `Mathematica` notebook `xPand.nb` a different naming scheme is used than in `CLASS`. What is $\Psi$ in `CLASS` is $`\phi`$ in `xPand`, and what is $`\phi`$ in `CLASS` is $\Psi$ in `xPand`.
 
