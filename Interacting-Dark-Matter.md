@@ -100,6 +100,7 @@ pvecback[pba->index_bg_p_scf] = (phi_prime * phi_prime / (2 * a * a) - V_scf(pba
 ## $`\delta{\rho}`$ and $`\delta{p}`$
 Changes are necessary to `perturbations.c`:
 
+### Dark Matter Mass Density
 Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=\frac{nm\prime}{nm}nm=\frac{m\prime}{m}\rho$ and implement the dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ as
 ```C
 /* cdm contribution */
@@ -141,10 +142,18 @@ Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=
       }
     }
 ```
+### Scalar Field Density Perturbations
 The scalar field density perturbation in terms of the scalar field momentum $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$ is implemented as
 ```C
 delta_rho_scf = 1. / 3. *
                         (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] + ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]); // KBL: This is the correct form also for interacting DM.
+```
+### Scalar Field Pressure Perturbations
+The scalar field pressure perturbations can be expressed in terms of the scalar field momentum as $\delta P_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}-\delta\phi V\prime\right)$ and is implemented in `perturbations.c` for the Newtonian gauge as
+```C
+delta_p_scf = 1. / 3. *
+                      (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] - ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]); // KBL: This is the correct form also for interacting DM.
+      
 ```
 
 
@@ -164,10 +173,7 @@ dy[pv->index_pt_theta_cdm] = -a_prime_over_a * y[pv->index_pt_theta_cdm] + metri
 ```
 
 
-```C
-ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * ppw->pv->y[ppw->pv->index_pt_phi_scf];
-delta_rho_m += ppw->pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * ppw->pv->y[ppw->pv->index_pt_phi_scf];
-```
+
 
 ```C
 dy[pv->index_pt_theta_cdm] += k2 * y[pv->index_pt_phi_scf] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) - y[pv->index_pt_theta_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * pvecback[pba->index_bg_phi_prime_scf];
