@@ -89,23 +89,11 @@ dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_
                                            + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]))));                                                                                                                                                                                                                                                                                                                                                                                                           //-2a^2 psi * (V' + m' n), Psi in CLASS = phi in xPand
       }
 ```
-For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that would be there otherwise. For example, the change in scalar field density and pressure change from 
-```C
-delta_rho_scf = 1. / 3. *
-                        (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_phi_prime_scf] + ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf] - 1. / a2 * pow(ppw->pvecback[pba->index_bg_phi_prime_scf], 2) * psi); 
-delta_p_scf = 1. / 3. *
-                      (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_phi_prime_scf] - ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf] - 1. / a2 * pow(ppw->pvecback[pba->index_bg_phi_prime_scf], 2) * psi);
-```
-to
-```C
-delta_rho_scf = 1. / 3. *
-                        (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] + ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]);
-delta_p_scf = 1. / 3. *
-                      (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] - ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]);
-      
-```
-This agrees with our derivation of the scalar field and dark matter density and pressure terms, which we derive in `Mathematica`. These terms stem from the stress–energy tensor. `CLASS` uses the formalism by Ma & Bertschinger (arXiv:astro-ph/9506072), which derives those terms—the Einstein source equations—from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
+For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear in the Einstein source terms.
+
 ## Einstein Source Equations
+The scalar field and dark matter density and pressure (perturbations) are derived from the stress–energy tensor. We present the derivation in our `Mathematica` notebook `xPand.nb`. `CLASS` uses the formalism by Ma & Bertschinger ([arXiv:astro-ph/9506072](https://arxiv.org/abs/astro-ph/9506072)), which derives the Einstein source equations from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
+
 From the $T_0^0$ term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$.
 
 In `CLASS`, the dark matter density is implemented in `background.c` as presented at the beginning of this page, and the scalar field background density remains unchanged compared to the non-interacting case, i.e.
@@ -114,7 +102,7 @@ pvecback[pba->index_bg_rho_scf] = (phi_prime * phi_prime / (2 * a * a) + V_scf(p
 ```
 However, changes are necessary to `perturbations.c`:
 
-The dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ is implemented as
+Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=\frac{nm\prime}{nm}nm=\frac{m\prime}{m}\rho$ and implement the dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ as
 ```C
 /* cdm contribution */
     if (pba->has_cdm == _TRUE_)
@@ -155,7 +143,12 @@ The dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\de
       }
     }
 ```
-Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=\frac{nm\prime}{nm}nm=\frac{m\prime}{m}\rho$.
+The scalar field density perturbation in terms of the scalar field momentum $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$ is implemented as
+```C
+delta_rho_scf = 1. / 3. *
+                        (1. / a2 * ppw->pvecback[pba->index_bg_phi_prime_scf] * y[ppw->pv->index_pt_mom_scf] + ppw->pvecback[pba->index_bg_dV_scf] * y[ppw->pv->index_pt_phi_scf]); // KBL: This is the correct form also for interacting DM.
+```
+
 
 ## Velocity Dispersion Equation
 From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}=0`$. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
