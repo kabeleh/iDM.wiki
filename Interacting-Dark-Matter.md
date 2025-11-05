@@ -106,15 +106,56 @@ delta_p_scf = 1. / 3. *
 ```
 This agrees with our derivation of the scalar field and dark matter density and pressure terms, which we derive in `Mathematica`. These terms stem from the stress–energy tensor. `CLASS` uses the formalism by Ma & Bertschinger (arXiv:astro-ph/9506072), which derives those terms—the Einstein source equations—from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
 ### Einstein Source Equations
-From the $T_0^0$ term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm^\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V^\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V^\prime\right)$.
+From the $T_0^0$ term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$.
 
-In `CLASS`, the dark matter density is implemented in `background.c` presented in 
-```C
-```
-and the scalar field density as
+In `CLASS`, the dark matter density is implemented in `background.c` as presented at the beginning of this page, and the scalar field background density remains unchanged compared to the non-interacting case, i.e.
 ```C
 pvecback[pba->index_bg_rho_scf] = (phi_prime * phi_prime / (2 * a * a) + V_scf(pba, phi)) / 3.;
 ```
+However, changes are necessary for the perturbations:
+
+The dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ is implemented as
+```C
+/* cdm contribution */
+    if (pba->has_cdm == _TRUE_)
+    {
+      ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm] * y[ppw->pv->index_pt_delta_cdm]; // contribution to total perturbed stress-energy
+      if (pba->model_cdm == 1)                                                                 // Hubbleian DM model KBL
+      {
+        ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];
+      }
+      else if (pba->model_cdm == 2)
+      {
+        ppw->delta_rho += ppw->pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * ppw->pv->y[ppw->pv->index_pt_phi_scf];
+      }
+      /* else standard CDM */
+      if (ppt->gauge == newtonian)
+        ppw->rho_plus_p_theta = ppw->rho_plus_p_theta + ppw->pvecback[pba->index_bg_rho_cdm] * y[ppw->pv->index_pt_theta_cdm]; // contribution to total perturbed stress-energy
+
+      ppw->rho_plus_p_tot += ppw->pvecback[pba->index_bg_rho_cdm];
+
+      if (ppt->has_source_delta_m == _TRUE_)
+      {
+        delta_rho_m += ppw->pvecback[pba->index_bg_rho_cdm] * y[ppw->pv->index_pt_delta_cdm]; // contribution to delta rho_matter
+        if (pba->model_cdm == 1)                                                              // Hubbleian DM model KBL
+        {
+          delta_rho_m += ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];
+        }
+        else if (pba->model_cdm == 2)
+        {
+          delta_rho_m += ppw->pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * ppw->pvecback[pba->index_bg_phi_scf]))) * ppw->pv->y[ppw->pv->index_pt_phi_scf];
+        }
+        rho_m += ppw->pvecback[pba->index_bg_rho_cdm];
+      }
+      if ((ppt->has_source_delta_m == _TRUE_) || (ppt->has_source_theta_m == _TRUE_))
+      {
+        if (ppt->gauge == newtonian)
+          rho_plus_p_theta_m += ppw->pvecback[pba->index_bg_rho_cdm] * y[ppw->pv->index_pt_theta_cdm]; // contribution to [(rho+p)theta]_matter
+        rho_plus_p_m += ppw->pvecback[pba->index_bg_rho_cdm];
+      }
+    }
+```
+Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=\frac{nm\prime}{nm}nm=\frac{m\prime}{m}\rho$.
 
 ## Velocity Dispersion Equation
 From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}=0`$. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
