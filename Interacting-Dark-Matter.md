@@ -92,6 +92,10 @@ In `CLASS`, the dark matter density is implemented in `background.c` as presente
 ```C
 pvecback[pba->index_bg_rho_scf] = (phi_prime * phi_prime / (2 * a * a) + V_scf(pba, phi)) / 3.;
 ```
+The same holds for the scalar field background pressure:
+```C
+pvecback[pba->index_bg_p_scf] = (phi_prime * phi_prime / (2 * a * a) - V_scf(pba, phi)) / 3.;
+```
 
 ## $`\delta{\rho}`$ and $`\delta{p}`$
 Changes are necessary to `perturbations.c`:
