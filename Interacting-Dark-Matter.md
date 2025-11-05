@@ -87,7 +87,7 @@ The scalar field and dark matter density and pressure (perturbations) are derive
 
 From the $T_0^0$-term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$.
 
-## $`\Bar{\rho}`$ and $`\Bar{p}`$
+## $`\bar{\rho}`$ and $`\bar{p}`$
 In `CLASS`, the dark matter density is implemented in `background.c` as presented at the beginning of this page. The scalar field background density remains unchanged compared to the non-interacting case, i.e.
 ```C
 pvecback[pba->index_bg_rho_scf] = (phi_prime * phi_prime / (2 * a * a) + V_scf(pba, phi)) / 3.;
