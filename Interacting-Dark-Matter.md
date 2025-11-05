@@ -82,16 +82,19 @@ dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_
 ```
 For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear, for instance, in the Einstein source terms.
 
-## Einstein Source Equations
-The scalar field and dark matter density and pressure (perturbations) are derived from the stress–energy tensor. We present the derivation in our `Mathematica` notebook `xPand.nb`. `CLASS` uses the formalism by Ma & Bertschinger ([arXiv:astro-ph/9506072](https://arxiv.org/abs/astro-ph/9506072)), which derives the Einstein source equations from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
+# Einstein Source Equations
+The scalar field and dark matter density and pressure (perturbations) are derived from the stress–energy tensor. `CLASS` uses the formalism by Ma & Bertschinger ([arXiv:astro-ph/9506072](https://arxiv.org/abs/astro-ph/9506072)), which derives the Einstein source equations from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
 
-From the $T_0^0$ term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$.
+From the $T_0^0$-term we obtain the dark matter density $\rho=mn$ and its perturbation $\delta\rho_{DM}\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ with $n$ the DM number density and $m$ the DM mass, and the scalar field density $\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}^2}{a^2}+V\left(\phi\right)\right)$ with its perturbation $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}\delta\dot{\phi}}{a^2}-\frac{\dot{\phi}^2\dot{\Psi}}{a^2}+\delta\phi V\prime\right)$, which we express in terms of the scalar field momentum $p = \dot {\delta\phi} - \Psi\dot{\phi}$ as $\delta\rho_\phi=\frac{1}{3}\left(\frac{\dot{\phi}p}{a^2}+\delta\phi V\prime\right)$.
 
-In `CLASS`, the dark matter density is implemented in `background.c` as presented at the beginning of this page, and the scalar field background density remains unchanged compared to the non-interacting case, i.e.
+## $`\Bar{\rho}`$ and $`\Bar{p}`$
+In `CLASS`, the dark matter density is implemented in `background.c` as presented at the beginning of this page. The scalar field background density remains unchanged compared to the non-interacting case, i.e.
 ```C
 pvecback[pba->index_bg_rho_scf] = (phi_prime * phi_prime / (2 * a * a) + V_scf(pba, phi)) / 3.;
 ```
-However, changes are necessary to `perturbations.c`:
+
+## $`\delta{\rho}`$ and $`\delta{p}`$
+Changes are necessary to `perturbations.c`:
 
 Since there is no DM mass term $m$ implemented in `CLASS`, we express $nm\prime=\frac{nm\prime}{nm}nm=\frac{m\prime}{m}\rho$ and implement the dark matter mass density perturbation $\delta\rho_{DM}=\frac{1}{3}\left(m\delta_n+nm\prime\delta\phi\right)$ as
 ```C
