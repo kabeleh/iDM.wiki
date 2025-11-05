@@ -160,7 +160,7 @@ delta_p_scf = 1. / 3. *
 # Velocity Dispersion Equation
 From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}=0`$. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
 ```math
-0=\partial_\eta\theta+\mathcal{H}\theta+\Box\varphi+\frac{m^\prime}{m}\left(\theta\dot{\phi}+\Box\delta\phi\right).
+0=\partial_\eta\theta+\mathcal{H}\theta+\Box\Psi+\frac{m^\prime}{m}\left(\theta\dot{\phi}+\Box\delta\phi\right).
 ```
 In `CLASS`, we implement this equation as
 ```C
