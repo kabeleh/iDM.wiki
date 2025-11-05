@@ -53,7 +53,7 @@ and is implemented in `background.c` as follows:
 ```
 
 # Perturbations
-We derive all perturbation equation in the commented `Mathematica` notebooks. Here, we demonstrate the implementations into `CLASS`.
+We derive all perturbation equation in the commented `Mathematica` notebooks `xpert.nb` (in a metric- and gauge-independent abstract form) and `xPand.nb` (where we choose a flat Friedmann–Lemaître background and the Newtonian gauge). Here, we demonstrate the implementations into `CLASS`.
 
 ## Klein–Gordon Perturbations
 The perturbed Klein–Gordon equation is given by
