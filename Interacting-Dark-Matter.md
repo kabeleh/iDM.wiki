@@ -1,3 +1,5 @@
+The general equations of motion are derived in an abstract, metric- and gauge-independent way in the comprehensively annotated `Mathematica` notebook `xPert.nb`. To implement the equations into `CLASS`, the equations had to be expressed for a flat Friedmann–Lemaître background and the Newtonian gauge. We choose the Newtonian gauge because it offers the advantage of being numerically stable even if the DM density should vanish. To express the equations in a metric- and gauge-dependent way, we use `xPand` and present all derivations in `xPand.nb`. Here, we present how the equation from `xPand.nb` are implemented in `CLASS`.
+
 # Dark Matter Mass
 The interacting DM model has a DM mass given by
 ```math
@@ -7,33 +9,25 @@ and is implemented in `background.c` as
 ```C
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
-# Background Equations of Motion
-The general equations of motion are derived in an abstract, metric-independent way in the comprehensively annotated `Mathematica` notebook `xPert.nb`. To implement the equations into `CLASS`, the equations had to be expressed for a flat metric and a gauge. To achieve this, we have a second `Mathematica` notebook, using `xPand`, where we can choose a metric as well as a gauge to express our equations.
 
-We implemented everything in the Newtonian gauge, as this one allows for a numerically vanishing dark matter mass. The Newtonian gauge assures numerical stability in this edge case. Furthermore, time derivatives are expressed as derivatives with respect to the logarithm of the scale factor, as it is computationally favourable to compute in terms of $e$-foldings, i.e. the replacement 
-```math
-\frac{\partial}{\partial t}=aH\frac{\partial}{\partial{\ln a}}
-```
-has to be taken into account.
-
-## Klein–Gordon Equation
+# Klein–Gordon Equation
+## Background Order
 The Klein–Gordon equation (KGE) is modified if the DM mass depends on the scalar field. The correct KGE is
 ```math
 \ddot{\phi}+2aH\dot{\phi}+a^2 V\prime+a^2\rho\prime=0.
 ```
-This is a second-order ordinary differential equation (ODE). Numerically, it is more performative to split this into a system of two first-order ODEs. Furthermore, it is also faster to express time derivatives in terms of $e$-folds, i.e. to use
+This is a second-order ordinary differential equation (ODE). Numerically, it is more performative to split this into a system of two first-order ODEs. Furthermore, it is also faster to express time derivatives in terms of $e$-folds, i.e. to express time derivatives as derivatives with respect to the logarithm of the scale factor, i.e. 
 ```math
 \frac{\partial}{\partial t}=aH\frac{\partial}{\partial{\ln a}}.
 ```
-This yields
+We obtain the following system of first-order ODEs for the Klein–Gordon equation:
 ```math
 \frac{\partial\phi}{\partial{\ln a}}=\frac{\dot{\phi}}{aH}
 ```
-
 ```math
-\frac{\partial\dot{\phi}}{\partial{\ln a}}=-2\dot{\phi}-\frac{a}{H}\left(V^\prime+\rho^\prime\right)
+\frac{\partial\dot{\phi}}{\partial{\ln a}}=-2\dot{\phi}-\frac{a}{H}\left(V^\prime+\rho^\prime\right).
 ```
-and is implemented in `background.c` as follows:
+This is implemented in `background.c` as:
 ```C
   if (pba->has_scf == _TRUE_)
   {
@@ -52,9 +46,6 @@ and is implemented in `background.c` as follows:
   }
 ```
 
-# Perturbations
-We derive all perturbation equation in the commented `Mathematica` notebooks `xpert.nb` (in a metric- and gauge-independent abstract form) and `xPand.nb` (where we choose a flat Friedmann–Lemaître background and the Newtonian gauge). Here, we demonstrate the implementations into `CLASS`.
-
 ## Klein–Gordon Perturbations
 The perturbed Klein–Gordon equation is given by
 ```math
@@ -62,7 +53,7 @@ The perturbed Klein–Gordon equation is given by
 ```
 with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the metric perturbation.
 
-To implement this equation into `CLASS`, we have to express the equation in a gauge. We choose the Newtonian gauge, which offers the advantage of being numerically stable even if the DM density should vanish, yet presents the complication that a derivative of the [metric perturbation](https://github.com/kabeleh/iDM/wiki/Metric-Perturbations) $`\Psi`$ appears, which is not implemented in `CLASS`. We decided to solve this numerically, rather than changing the code about metric perturbations, and introduced the scalar field momentum $p=\dot{\delta\phi}-\Psi\dot{\phi}$. If we take the time-derivative of the scalar field momentum, we obtain $\dot{p}=\ddot{\delta\phi}-\dot{\Psi}\dot{\phi}-\Psi\ddot{\phi}$. This contains the term $\ddot{\phi}$ from our perturbed Klein–Gordon equation, and allows us to express the second-order Klein–Gordon ODE as the following system of two first-order ODEs:
+To implement this equation into `CLASS`, we have to express the equation in the Newtonian gauge. The Newtonian gauge presents the complication that a derivative of the [metric perturbation](https://github.com/kabeleh/iDM/wiki/Metric-Perturbations) $`\Psi`$ appears, which is not implemented in `CLASS`. We decided to solve this numerically, rather than changing the code about metric perturbations, and introduced the scalar field momentum $p=\dot{\delta\phi}-\Psi\dot{\phi}$. If we take the time-derivative of the scalar field momentum, we obtain $\dot{p}=\ddot{\delta\phi}-\dot{\Psi}\dot{\phi}-\Psi\ddot{\phi}$. This contains the term $\ddot{\phi}$ from our perturbed Klein–Gordon equation, and allows us to express the second-order Klein–Gordon ODE as the following system of two first-order ODEs:
 ```math
 \dot {\delta\phi} = p + \varphi\dot{\phi}
 ```
@@ -89,7 +80,7 @@ dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_
                                            + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]))));                                                                                                                                                                                                                                                                                                                                                                                                           //-2a^2 psi * (V' + m' n), Psi in CLASS = phi in xPand
       }
 ```
-For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear for instance in the Einstein source terms.
+For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear, for instance, in the Einstein source terms.
 
 ## Einstein Source Equations
 The scalar field and dark matter density and pressure (perturbations) are derived from the stress–energy tensor. We present the derivation in our `Mathematica` notebook `xPand.nb`. `CLASS` uses the formalism by Ma & Bertschinger ([arXiv:astro-ph/9506072](https://arxiv.org/abs/astro-ph/9506072)), which derives the Einstein source equations from the traceless stress–energy tensor $`\Sigma_\mu^\nu=T_\mu^\nu-\delta_\mu^\nu T_\rho^\rho/3`$.
