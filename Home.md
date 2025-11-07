@@ -2,7 +2,7 @@ This Wiki presents notable changes to the `CLASS` source code and their physical
 
 What makes our model different from $`\Lambda`$CDM is that the DM models and DE (in the form of quintessence) are coupled to each other. Everything else remains equal to the concordance model. Therefore, we can focus on these terms in the Lagrangian:
 ```math
-    L\supset-\frac{\nabla^\mu\phi\nabla_\mu\phi}{2}-V\left(\phi\right)-\rho_\textnormal{DM}
+    L\supset-\frac{\nabla^\mu\phi\nabla_\mu\phi}{2}-V\left(\phi\right)-\rho_\textnormal{DM}.
 ```
 We derive all equations in an abstract form in the `Mathematica` notebook `xPert.nb`. We use these equations in `xPand.nb` to get all necessary equations up to first-order perturbations in the Newtonian gauge. Those equations are then implemented on `CLASS`. In this Wiki, we elaborate on the technical implementation of those equations.
 
