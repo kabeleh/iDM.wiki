@@ -4,6 +4,7 @@ int model_cdm; // CDM model (0:standard, 1: Hubbleian, 2: interacting)
 double cdm_c;  // constant in the hyperbolic DM model
 int scf_potential // type of scalar field potential
 ```
+# Dark Matter
 `model_cdm` can take three values: 
 * 0, which is the default value and corresponds to CDM
 * 1, which corresponds to Hubbleian DM and is set by using any word that starts with _h_ or _H_ in the `*.ini`-file
@@ -13,7 +14,7 @@ int scf_potential // type of scalar field potential
 ```math
 m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 ```
-
+# Scalar Field
 `scf_potential` indicates which scalar field potential is to be used. The options are
 1. `power-law`:    $`V\left(\phi\right) = c_1^{(4-c_2)} \phi^{c_2} + c_3`$
 2. `cosine`:       $`V\left(\phi\right) = c_1 \cos\left(c_2 \phi\right)`$
