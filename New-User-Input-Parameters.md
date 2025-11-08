@@ -2,6 +2,7 @@ To assess the model using `MontePython`, the free variables need to be accessibl
 ```C
 int model_cdm; // CDM model (0:standard, 1: Hubbleian, 2: interacting)
 double cdm_c;  // constant in the hyperbolic DM model
+int scf_potential // type of scalar field potential
 ```
 `model_cdm` can take three values: 
 * 0, which is the default value and corresponds to CDM
@@ -12,6 +13,17 @@ double cdm_c;  // constant in the hyperbolic DM model
 ```math
 m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 ```
+
+`scf_potential` indicates which scalar field potential is to be used. The options are
+1. `power-law`:    $`V\left(\phi\right) = c_1^{(4-c_2)} \phi^{c_2} + c_3`$
+# cosine:       V(phi) = c_1 * cos(phi*c_2)
+# hyperbolic:   V(phi) = c_1 * [1-tanh(c_2*phi)]
+# pNG:          V(phi) = c_1^4 * [1 + cos(phi/c_2)]
+# iPL:          V(phi) = c_1^(4+c_2) * phi^(-c_2)
+# exponential:  V(phi) = c_1 * exp(-c_2*phi)
+# SqE:          V(phi) = c_1^(c_2+4) * phi^(-c_2) * exp(c_1*phi^2)
+# Bean:         V(phi) = c_1 * [(c_4-phi)^2 + c_2] * exp(-c_3*phi)
+# DoubleExp:    V(phi) = c_1 * exp(-c_2*phi) + c_3 * exp(-c_4*phi)
 
 Furthermore, I implemented changes to the scalar field parameters, which also govern the generalised coupling between DM and DE. For scalar fields, `CLASS` takes all input parameters as a comma-separated list from a single line. I extended this line to obtain all 4 free constants in the scalar field potential, the 6 free coupling parameters between DM and DE, as well as the initial field values for $\phi$ and $\phi\prime$:
 ```
