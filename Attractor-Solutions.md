@@ -281,7 +281,7 @@ case 7: // SqE
 ```math
 V=c_1\left(\phi^2 + c_2\right)\exp\left(-c_3\phi\right)
 ```
-There are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$, yet, no analytic closed-form solution could be derived. The dominant term is the exponential. Therefore, we approximate the initial condition by the exponential potential.
+There are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$. While for the cosmological interesting large-field case no analytic closed-form solution could be derived and we approximate it by the dominant exponential term, a small-field solution was obtained and implemented, which differs from the simple exponential. In the small-field case 'emergency', we use $\phi_{\text{ini}} = \frac{2c_1 c_2 c_3^2 - 6c_1 c_2\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2 c_3^3 - 6c_1 c_2 c_3 \gamma}$ to avoid `NaN`.
 ```C
 case 8: // Bean
         scf_lambda = -c3;
