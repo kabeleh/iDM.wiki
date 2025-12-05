@@ -26,7 +26,7 @@ The implementation is controlled by the flag `attractor_ic_scf`. When enabled, i
 
 ## Setup
 We first retrieve the potential parameters from the user input and set the background to be radiation dominated.
-``C
+```C
       double c1 = pba->scf_parameters[0];
       double c2 = pba->scf_parameters[1];
       double c3 = pba->scf_parameters[2];
@@ -37,7 +37,7 @@ We first retrieve the potential parameters from the user input and set the backg
 
       double rho_background = rho_rad; // assuming only radiation at initial time
       double rho_tracking = 0.;
-``
+```
 ## Potential-Specific Branches
 Each potential has their own attractor solution (or no tracking behaviour).
 ### Power-Law Potential
