@@ -186,3 +186,10 @@ While the inverse power-law potential $c^{p + 4} \phi^{-p}$ always has an attrac
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{p+1}{p}>1,
 ```
 there is no analytic, closed-form solution for $\phi_{\text{ini}}$, i.e. we need to use a shooting algorithm to meet the energy budget constraints. We decided that in this case we can as well just use our MCMC run to find the best-fit values for $\phi_{\text{ini}}$.
+```C
+case 5: // iPL
+        // pvecback_integration[pba->index_bi_phi_prime_scf] = 0.;
+        // pvecback_integration[pba->index_bi_phi_scf] = 0.;
+        class_stop(pba->error_message, "An attractor solution for the inverse power-law potential exists, however, it requires shooting to match the energy budget. Using MCMC, it's equally efficient to just brute-force it by finding phi_ini and setting phi_prime_ini=0.");
+        break;
+```
