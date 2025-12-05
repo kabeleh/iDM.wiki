@@ -179,3 +179,10 @@ case 4: // pNG
         class_stop(pba->error_message, "scf_potential=%d does not have an attractor solution", pba->scf_potential);
         break;
 ```
+
+### Inverse Power-Law
+While the inverse power-law potential $c^{p + 4} \phi^{-p}$ always has an attractor solution, since 
+```math
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{p+1}{p}>1,
+```
+there is no analytic, closed-form solution for $\phi_{\text{ini}}$, i.e. we need to use a shooting algorithm to meet the energy budget constraints. We decided that in this case we can as well just use our MCMC run to find the best-fit values for $\phi_{\text{ini}}$.
