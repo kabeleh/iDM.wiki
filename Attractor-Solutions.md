@@ -49,6 +49,12 @@ This potential does not have an attractor solution, as
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{p-1}{p}<1.
 ```
 Therefore, the initial conditions have to be provided, instead of using an attractor.
+```C
+case 1: // power-law
+        // pvecback_integration[pba->index_bi_phi_prime_scf] = 0;
+        class_stop(pba->error_message, "scf_potential=%d does not have an attractor solution", pba->scf_potential);
+        break;
+```
 
 ### Cosine Potential
 ```math
@@ -59,6 +65,11 @@ This potential does not have an attractor solution, as
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-\cot\left(c_2\phi\right)^2\leq0.
 ```
 Therefore, the initial conditions have to be provided, instead of using an attractor.
+```C
+case 2: // cosine
+        class_stop(pba->error_message, "scf_potential=%d does not have an attractor solution", pba->scf_potential);
+        break;
+```
 
 ### Hyperbolic Potential
 
