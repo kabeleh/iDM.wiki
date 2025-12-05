@@ -46,6 +46,6 @@ V=c^{4 - p} \phi^p
 ```
 This potential does not have an attractor solution, as
 ```math
-\Gamma=\frac{VV^{\prime\prime}{\left(V^\prime\right)^2}<1.
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}<1.
 ```
 Therefore, the initial conditions have to be provided, instead of using an attractor.
