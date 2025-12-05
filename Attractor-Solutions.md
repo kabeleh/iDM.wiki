@@ -41,4 +41,11 @@ We first retrieve the potential parameters from the user input and set the backg
 ## Potential-Specific Branches
 Each potential has their own attractor solution (or no tracking behaviour).
 ### Power-Law Potential
-
+$$
+V=c^{4 - p} \[phi]^p
+$$
+This potential does not have an attractor solution, as
+$$
+\Gamma=\frac{VV^{\prime\prime}{\left(V^\prime\right)^2}<1.
+$$
+Therefore, the initial conditions have to be provided, instead of using an attractor.
