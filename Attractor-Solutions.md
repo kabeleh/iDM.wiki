@@ -281,7 +281,7 @@ case 7: // SqE
 ```math
 V=c_1\left(\phi^2 + c_2\right)\exp\left(-c_3\phi\right)
 ```
-There are small- and large-field attractors, as $\Gamma_{\phi-\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi-\rightarrow\infty}=1$, yet, not analytic closed-form solution could be derived. The dominant term is the exponential. Therefore, we approximate the initial condition by the exponential potential.
+There are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$, yet, not analytic closed-form solution could be derived. The dominant term is the exponential. Therefore, we approximate the initial condition by the exponential potential.
 ```C
 case 8: // Bean
         scf_lambda = -c3;
