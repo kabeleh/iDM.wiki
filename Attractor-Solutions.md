@@ -265,7 +265,7 @@ V=c^{4+p}\phi^{-p}\exp\left(c\phi^2\right)
 ```
 From
 ```math
-\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{c^{4+p}(c-4-p)e^{c\phi^2}\phi^{-p} - c^{4+p}(-c+4-p)e^{c\phi^2}(-1-p)p\phi^{-2-p} - 4c^{5+p}e^{c\phi^2}p\phi^{-p}}{(-c^{4+p}e^{c\phi^2}p\phi^{-1-p} + 2c^{5+p}e^{c\phi^2}\phi^{1-p})^2}.
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{c^{4+p}(c-4-p)e^{c\phi^2}\phi^{-p} - c^{4+p}(-c+4-p)e^{c\phi^2}(-1-p)p\phi^{-2-p} - 4c^{5+p}e^{c\phi^2}p\phi^{-p}}{(-c^{4+p}e^{c\phi^2}p\phi^{-1-p} + 2c^{5+p}e^{c\phi^2}\phi^{1-p})^2}
 ```
 we can deduce that there is always an attractor solution, since the large-field limit is $\Gamma=1$ and the small-field limit is $\Gamma=1+1/p$. However, to get $\phi_{\text{ini}}$ we need a shooting algorithm and prefer to rely on MCMC and find the best-fit initial conditions through it instead.
 ```C
@@ -273,5 +273,51 @@ case 7: // SqE
         // pvecback_integration[pba->index_bi_phi_prime_scf] = 0.;
         // pvecback_integration[pba->index_bi_phi_scf] = 0.;
         class_stop(pba->error_message, "An attractor solution for the squared exponential potential exists, however, it requires shooting to match the energy budget. Using MCMC, it's equally efficient to just brute-force it by finding phi_ini phi_prime_ini.");
+        break;
+```
+
+
+### Bean's Exponential Potential
+```math
+V=c_1\left(\phi^2 + c_2\right)\exp\left(-c_3\phi\right)
+```
+There are small- and large-field attractors, as $\Gamma_{\phi-rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi-rightarrow\infty}=1, yet, not analytic closed-form solution could be derived. The dominant term is the exponential. Therefore, we approximate the initial condition by the exponential potential.
+```C
+case 8: // Bean
+        scf_lambda = -c3;
+        rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+        pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+        // There is no analytic solution for the large-field attractor in this potential. It is approximated by the exponential potential attractor.
+        if (
+            /* c1 > 0 branches */
+            (
+                c1 > 0.0 &&
+                scf_gamma > (1.0 / 3.0) * c3 * c3 &&
+                rho_tracking > 0.0 &&
+                omega_background > 1.0) ||
+            (c1 > 0.0 &&
+             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
+             rho_tracking > 0.0 &&
+             omega_background > 0.0 && omega_background < 1.0) ||
+            /* c1 < 0 branches */
+            (
+                c1 < 0.0 &&
+                scf_gamma > (1.0 / 3.0) * c3 * c3 &&
+                rho_tracking > 0.0 &&
+                omega_background > 0.0 && omega_background < 1.0) ||
+            (c1 < 0.0 &&
+             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
+             rho_tracking > 0.0 &&
+             omega_background > 1.0))
+        {
+          pvecback_integration[pba->index_bi_phi_scf] =
+              log(
+                  -2.0 * (c1 * c3 * c3 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
+              c3;
+        }
+        // If these conditions are not met, we still need to assign some value. The small-field attractor solution---which exists for this potential and is not equal to the small-field attractor of the exponential---avoids NaN. Phi_prime_ini is identical and does not need to be changed.
+        else
+          pvecback_integration[pba->index_bi_phi_scf] = (-2.0 * c1 * c2 * c2 * c2 * c3 * c3 + 6.0 * c1 * c2 * c2 * c2 * scf_gamma + 3.0 * c2 * c2 * scf_gamma * rho_tracking - 3.0 * c2 * c2 * scf_gamma * rho_tracking * omega_background) /
+                                                        (-2.0 * c1 * c2 * c2 * c2 * c3 * c3 * c3 + 6.0 * c1 * c2 * c2 * c2 * c3 * scf_gamma);
         break;
 ```
