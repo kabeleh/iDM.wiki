@@ -406,7 +406,7 @@ if (!isfinite(pvecback_integration[pba->index_bi_phi_scf]))
       pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
     }
     // Check if there was a solution or if NaN was returned. If yes, use the user provided initial conditions.
-    if (!isfinite(pvecback_integration[pba->index_bi_phi_prime_scf]))
+if (!isfinite(pvecback_integration[pba->index_bi_phi_prime_scf]))
     {
       printf("There are no attractor initial conditions. Using provided initial scalar field change values\n");
       pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
