@@ -59,3 +59,107 @@ This potential does not have an attractor solution, as
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-\cot\left(c_2\phi\right)^2\leq0.
 ```
 Therefore, the initial conditions have to be provided, instead of using an attractor.
+
+### Hyperbolic Potential
+
+```math
+V=c_1\left(1-\tanh\left(c_2 \phi\right)\right)
+```
+The potential has
+```math
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=2\cosh\left(c_2\phi\right)\sinh\left(c_2\phi\right)\left(1-\tanh\left(c_2\phi\right)\right)
+```
+as a general attractor condition. There is no small-field attractor, since $\Gamma \to 0$ for $\phi \to 0$. However, for $c_2 > 0$, there is a large-field attractor as $\Gamma \to 1$ for $\phi \to \infty$. In the large field case, we have $\lambda = -c_2$, $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$, implemented as
+```C
+scf_lambda = -c2;
+rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background)); 
+```
+Solving $2c_1(1 - \tanh(c_2\phi)) = \rho_{\text{tracking}}(1 - \omega)$ for the initial value yields
+```math
+\phi_{\text{ini}} = \frac{1}{c_2}\text{atanh}\left(\frac{8c_1 c_2^2 - 6c_1\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1(4c_2^2 - 3\gamma)}\right)
+```
+under the condition that the denominator is non-zero and the argument of $\text{atanh}$ lies in $(-1, 1)$. This depends on the sign of $c_1$ and the relative magnitudes of $c_2$, $\gamma$, $\omega$, and $\rho_{\text{tracking}}$.
+We implemented this as follows:
+```C
+if (c2 > 0.0 && (
+                            /* c1 > 0 branches */
+                            (
+                                c1 > 0.0 &&
+                                scf_gamma > (4.0 / 3.0) * c2 * c2 &&
+                                rho_tracking > 0.0 &&
+                                omega_background > 1.0 &&
+                                omega_background < (1.0 / (3.0 * scf_gamma * rho_tracking)) * (-16.0 * c1 * c2 * c2 + 12.0 * c1 * scf_gamma + 3.0 * scf_gamma * rho_tracking)) ||
+                            (c1 > 0.0 &&
+                             scf_gamma > 0.0 && scf_gamma < (4.0 / 3.0) * c2 * c2 &&
+                             rho_tracking > (1.0 / (3.0 * scf_gamma)) * (16.0 * c1 * c2 * c2 - 12.0 * c1 * scf_gamma) &&
+                             omega_background > (1.0 / (3.0 * scf_gamma * rho_tracking)) * (-16.0 * c1 * c2 * c2 + 12.0 * c1 * scf_gamma + 3.0 * scf_gamma * rho_tracking) &&
+                             omega_background < 1.0) ||
+                            (c1 > 0.0 &&
+                             scf_gamma > 0.0 && scf_gamma < (4.0 / 3.0) * c2 * c2 &&
+                             rho_tracking > 0.0 && rho_tracking <= (1.0 / (3.0 * scf_gamma)) * (16.0 * c1 * c2 * c2 - 12.0 * c1 * scf_gamma) &&
+                             omega_background > 0.0 && omega_background < 1.0) ||
+                            /* c1 < 0 branches */
+                            (
+                                c1 < 0.0 &&
+                                scf_gamma > (4.0 / 3.0) * c2 * c2 &&
+                                rho_tracking > (1.0 / (3.0 * scf_gamma)) * (16.0 * c1 * c2 * c2 - 12.0 * c1 * scf_gamma) &&
+                                omega_background > (1.0 / (3.0 * scf_gamma * rho_tracking)) * (-16.0 * c1 * c2 * c2 + 12.0 * c1 * scf_gamma + 3.0 * scf_gamma * rho_tracking) &&
+                                omega_background < 1.0) ||
+                            (c1 < 0.0 &&
+                             scf_gamma > (4.0 / 3.0) * c2 * c2 &&
+                             rho_tracking > 0.0 && rho_tracking <= (1.0 / (3.0 * scf_gamma)) * (16.0 * c1 * c2 * c2 - 12.0 * c1 * scf_gamma) &&
+                             omega_background > 0.0 && omega_background < 1.0) ||
+                            (c1 < 0.0 &&
+                             scf_gamma > 0.0 && scf_gamma < (4.0 / 3.0) * c2 * c2 &&
+                             rho_tracking > 0.0 &&
+                             omega_background > 1.0 &&
+                             omega_background < (1.0 / (3.0 * scf_gamma * rho_tracking)) * (-16.0 * c1 * c2 * c2 + 12.0 * c1 * scf_gamma + 3.0 * scf_gamma * rho_tracking))))
+        {
+          pvecback_integration[pba->index_bi_phi_scf] = atanh(
+                                                            (8.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) / (2.0 * c1 * (4.0 * c2 * c2 - 3.0 * scf_gamma))) /
+                                                        c2;
+        }
+```
+If these conditions are not met, the behaviour can still be approximated by the attractor of the single exponential, which is the dominant term:
+$$\phi_{\text{ini}} = \frac{1}{c_2}\log\left(\frac{-2(c_1 c_2^2 - 3c_1\gamma)}{3\gamma\rho_{\text{tracking}}(\omega - 1)}\right)$$.
+This solution also exists only under certain condition and is implemented as follows:
+```C
+else if (
+            /* c1 > 0 branches */
+            (
+                c1 > 0.0 &&
+                scf_gamma > (1.0 / 3.0) * c2 * c2 &&
+                rho_tracking > 0.0 &&
+                omega_background > 1.0) ||
+            (c1 > 0.0 &&
+             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
+             rho_tracking > 0.0 &&
+             omega_background > 0.0 && omega_background < 1.0) ||
+            /* c1 < 0 branches */
+            (
+                c1 < 0.0 &&
+                scf_gamma > (1.0 / 3.0) * c2 * c2 &&
+                rho_tracking > 0.0 &&
+                omega_background > 0.0 && omega_background < 1.0) ||
+            (c1 < 0.0 &&
+             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
+             rho_tracking > 0.0 &&
+             omega_background > 1.0))
+        {
+          pvecback_integration[pba->index_bi_phi_scf] =
+              log(
+                  -2.0 * (c1 * c2 * c2 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
+              c2;
+        }
+```
+If these conditions are also not met, we still need to assign a value to avoid `NaN` errors. Since it is only a starting point from which the field then evolves, we consider another attractor solution a save bet: the small-field attractor which exists unconditionally for this potential,
+$$\phi_{\text{ini}} = \frac{2c_1 c_2^2 - 6c_1\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2^3 - 6c_1 c_2 \gamma}.$$
+This last resort is implemented as
+```C
+else
+          pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
+                                                        (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+        break;
+```
+This completes the case for this potential.
