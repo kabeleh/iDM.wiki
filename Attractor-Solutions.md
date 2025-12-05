@@ -46,6 +46,16 @@ V=c^{4 - p} \phi^p
 ```
 This potential does not have an attractor solution, as
 ```math
-\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}<1.
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{p-1}{p}<1.
+```
+Therefore, the initial conditions have to be provided, instead of using an attractor.
+
+### Cosine Potential
+```math
+V=c_1\cos\left(c_2 \phi\right)
+```
+This potential does not have an attractor solution, as
+```math
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-\cot\left(c_2\phi\right)^2\leq0.
 ```
 Therefore, the initial conditions have to be provided, instead of using an attractor.
