@@ -25,4 +25,20 @@ This is potential-dependent and may not always yield closed-form solutions. In o
 The implementation is controlled by the flag `attractor_ic_scf`. When enabled, it computes $\phi_{\text{ini}}$ and $\phi_{\text{ini}}^\prime$ based on the potential type.
 
 ## Setup
+We first retrieve the potential parameters from the user input and set the background to be radiation dominated.
+``C
+      double c1 = pba->scf_parameters[0];
+      double c2 = pba->scf_parameters[1];
+      double c3 = pba->scf_parameters[2];
+      double c4 = pba->scf_parameters[3];
+
+      double scf_gamma = 4. / 3.;        // radiation domination
+      double omega_background = 1. / 3.; // radiation domination
+
+      double rho_background = rho_rad; // assuming only radiation at initial time
+      double rho_tracking = 0.;
+``
+## Potential-Specific Branches
+Each potential has their own attractor solution (or no tracking behaviour).
+### Power-Law Potential
 
