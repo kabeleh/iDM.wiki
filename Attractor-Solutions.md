@@ -163,3 +163,19 @@ else
         break;
 ```
 This completes the case for this potential.
+
+
+### Pseudo-Nambu–Goldstone Potential
+```math
+V=c_1^4\left(1+\cos\left(\frac{\phi}{c_2}\right)\right)
+```
+Since
+```math
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-1 + \cos\left(\frac{\phi}{c_2}\right)\cot\left(\frac{\phi}{c_2}\right)\csc\left(\frac{\phi}{c_2}\right)
+```
+is never 1 or bigger, there is no attractor solution for this potential.
+```C
+case 4: // pNG
+        class_stop(pba->error_message, "scf_potential=%d does not have an attractor solution", pba->scf_potential);
+        break;
+```
