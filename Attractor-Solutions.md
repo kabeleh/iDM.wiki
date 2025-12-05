@@ -171,7 +171,7 @@ V=c_1^4\left(1+\cos\left(\frac{\phi}{c_2}\right)\right)
 ```
 Since
 ```math
-\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-1 + \cos\left(\frac{\phi}{c_2}\right)\cot\left(\frac{\phi}{c_2}\right)\csc\left(\frac{\phi}{c_2}\right)
+\Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=-\left(1 + \cos\left(\frac{\phi}{c_2}\right)\right)\cot\left(\frac{\phi}{c_2}\right)\csc\left(\frac{\phi}{c_2}\right)
 ```
 is never 1 or bigger, there is no attractor solution for this potential.
 ```C
