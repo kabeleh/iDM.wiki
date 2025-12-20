@@ -48,7 +48,7 @@ We take this as inspiration for the Ansatz that $`m=\sqrt{3}H`$. To implement th
   }
 ```
 
-## Perturbations
+# Perturbations
 The DM perturbations are given by
 ```math
 \delta\rho=\rho\left(\frac{\delta n}{n}+\frac{m\prime}{m}H\prime\right)
@@ -59,7 +59,7 @@ ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / pp
 ```
 to `delta_cdm`, `ppw->delta_rho`, and `delta_rho_m` in `perturbations.c`.
 
-# Velocity Dispersion Equation
+## Velocity Dispersion Equation
 From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}=0`$. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
 ```math
 0=\partial_\eta\theta+\mathcal{H}\theta+\Box\Psi
@@ -85,3 +85,6 @@ dy[pv->index_pt_theta_cdm] = -a_prime_over_a * y[pv->index_pt_theta_cdm] + metri
                                                                                                                           );
         }
 ```
+In `CLASS`, the quantity $\Psi^\prime$ is not implemented. However, for pressureless dark matter $\Psi=\Phi$, and accordingly $\Psi^\prime=\Phi^\prime$ holds.
+Furthermore, we used $H=\frac{a^\prime}{a}$ and $H^\prime=\frac{a^{\prime\prime}{a}-\left(\frac{a^\prime}{a}\right)^2 to use the `a_prime_over_a` quantity from `CLASS` directly.
+For the second derivative of the Hubble parameter, we used the first and second Friedmann equation (the continuity equation), to express $\frac{H^{\prime\prime}}{H}$ in terms of the density and the pressure:
