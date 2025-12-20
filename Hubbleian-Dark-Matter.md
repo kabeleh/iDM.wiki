@@ -86,5 +86,5 @@ dy[pv->index_pt_theta_cdm] = -a_prime_over_a * y[pv->index_pt_theta_cdm] + metri
         }
 ```
 In `CLASS`, the quantity $\Psi^\prime$ is not implemented. However, for pressureless dark matter $\Psi=\Phi$, and accordingly $\Psi^\prime=\Phi^\prime$ holds.
-Furthermore, we used $H=\frac{a^\prime}{a}$ and $H^\prime=\frac{a^{\prime\prime}{a}-\left(\frac{a^\prime}{a}\right)^2 to use the `a_prime_over_a` quantity from `CLASS` directly.
+Furthermore, we used $H=\frac{a^\prime}{a}$ and $H^\prime=\frac{a^{\prime\prime}{a}-\left(\frac{a^\prime}{a}\right)^2$ to use the `a_prime_over_a` quantity from `CLASS` directly.
 For the second derivative of the Hubble parameter, we used the first and second Friedmann equation (the continuity equation), to express $\frac{H^{\prime\prime}}{H}$ in terms of the density and the pressure:
