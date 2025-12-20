@@ -90,3 +90,27 @@ In `CLASS`, the quantity $\Psi^\prime$ is not implemented. However, for pressure
 Furthermore, we used $H=\frac{a^\prime}{a}$ and $`H^\prime=\frac{a^{\prime\prime}}{a}-\left(\frac{a^\prime}{a}\right)^2`$ to use the `a_prime_over_a` and `a_primeprime_over_a` quantities from `CLASS` directly.
 
 For the second derivative of the Hubble parameter, we used the first and second Friedmann equation (the continuity equation), to express $\frac{H^{\prime\prime}}{H}$ in terms of the density and the pressure:
+We start with the first Friedmann equation
+```math
+H^2=\rho/3
+```
+and take the time derivative to find
+```math
+H^\prime=\rho^\prime/6H.
+```
+Then, we take the second time derivative of this quantity, which yields
+```math
+H^{\prime\prime}=\frac{\rho^{\prime\prime}}{6H}-\frac{\rho^{\prime}H^{\prime}}{6H^2}.
+```
+Dividing by $H$ yields
+```math
+\frac{H^{\prime\prime}}{H}=\frac{\rho^{\prime\prime}}{2\rho}-\frac{\left(\rho^{\prime}\right)^2}{4\rho^2}.
+```
+Next, we use the continuity equation $\rho^\prime=-3H\left(\rho+p\right) and take the time derivative, which yields
+```math
+\rho^{\prime\prime}=-3H^\prime\left(\rho+p\right)-3H\left(\rho^\prime+p^\prime\right).
+```
+Bringing everything together then yields the quantity we implemted in `CLASS`:
+```math
+\frac{H^{\prime\prime}}{H}=\frac{-3H^\prime\left(\rho+p\right)}{2\rho}-\frac{3Hp^\prime}{2\rho}+\frac{9H^2\left(\rho+p\right)}{2\rho}-\frac{9H^2\left(\rho+p\right)^2}{4\rho^2}.
+```
