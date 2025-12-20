@@ -58,3 +58,30 @@ and implemented as the contribution
 ppw->pvecback[pba->index_bg_rho_cdm] * ppw->pvecback[pba->index_bg_H_prime] / ppw->pvecback[pba->index_bg_H];
 ```
 to `delta_cdm`, `ppw->delta_rho`, and `delta_rho_m` in `perturbations.c`.
+
+# Velocity Dispersion Equation
+From the stress–energy tensor $`T^{\mu \nu}  = \frac{2}{\sqrt{-g}}\frac{\delta\left(\sqrt{-g} L \right)}{\delta g_ {\mu \nu}}`$ we can obtain a vector equation from the conservation equation $`\nabla_\mu T^{\mu \nu}=0`$. However, vector perturbations are not implemented in `CLASS`. Nevertheless, we can take the derivative of this equation to obtain a scalar equation: the velocity dispersion.
+```math
+0=\partial_\eta\theta+\mathcal{H}\theta+\Box\Psi
++\frac{\mathcal{H}^\prime}{\mathcal{H}}\left(-\Psi^\prime-3\Phi^\prime+\theta\right)
+-\left(\frac{\mathcal{H}^\prime}{\mathcal{H}}\right)^2\left(1-2\Psi\right)
++2\mathcal{H}^\prime\left(1-2\Psi\right)
++\frac{\mathcal{H}^{\prime\prime}}{\mathcal{H}}\left(1-2\Psi\right).
+```
+In `CLASS`, we implement this equation as
+```C
+dy[pv->index_pt_theta_cdm] = -a_prime_over_a * y[pv->index_pt_theta_cdm] + metric_euler; /* cdm velocity */
+        if (pba->model_cdm == 1)
+        {
+          // HDM contribution
+          dy[pv->index_pt_theta_cdm] -= (a_primeprime_over_a - pow(a_prime_over_a, 2)) / a_prime_over_a * (y[pv->index_pt_theta_cdm] - 4 * ppw->pvecmetric[ppw->index_mt_phi_prime])                                                                                       // H'/H(-Psi'-3Phi'+Theta);
+                                        - pow((a_primeprime_over_a - pow(a_prime_over_a, 2)) / a_prime_over_a, 2) * (1 - 2 * pvecmetric[ppw->index_mt_psi])                                                                                                                //-(H'/H)^2(1-2Psi)
+                                        + (a_primeprime_over_a - pow(a_prime_over_a, 2)) * (2 - 4 * pvecmetric[ppw->index_mt_psi])                                                                                                                                         //+2H'(1-2Psi)
+                                        + (1 - 2 * pvecmetric[ppw->index_mt_psi]) / 2 / pvecback[pba->index_bg_rho_tot] * (                                                                                                                                                //(1-2Psi)/2rho_tot * [ ... ]
+                                                                                                                              -3 * (pvecback[pba->index_bg_rho_tot] + pvecback[pba->index_bg_p_tot]) * (a_primeprime_over_a - pow(a_prime_over_a, 2))                      //-3(rho_tot+p_tot)H'
+                                                                                                                              - 3 * a_prime_over_a * pvecback[pba->index_bg_p_tot_prime]                                                                                   //-3H p_tot'
+                                                                                                                              + 9 * pow(a_prime_over_a, 2) * (pvecback[pba->index_bg_rho_tot] + pvecback[pba->index_bg_p_tot])                                             //+9H^2(rho_tot+p_tot)
+                                                                                                                              - 9 * pow(a_prime_over_a, 2) * pow(pvecback[pba->index_bg_p_tot] + pvecback[pba->index_bg_rho_tot], 2) / pvecback[pba->index_bg_rho_tot] / 2 //-9H^2(rho_tot+p_tot)^2/2rho_tot
+                                                                                                                          );
+        }
+```
