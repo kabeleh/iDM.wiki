@@ -325,10 +325,10 @@ case 8: // Bean
 
 ### Double Exponential Potential
 ```math
-V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)
+V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]
 ```
 The double exponential has early-times as well as late-times attractors:
-$\Gamma_{\phi\rightarrow0}=\frac{(c1 + c3) (c1 c2^2 + c3 c4^2)}{(-c1 c2 - c3 c4)^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$.
+$\Gamma_{\phi\rightarrow0}=\frac{(1 + c3) (c2^2 + c3 c4^2)}{(-c2 - c3 c4)^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$ (if $c2>c4>0$).
 However, we couldn't derive a closed-form large-field solution. We approximate one using the flatter exponential component ($\lambda = -\min(c_2, c_4)$. Besides that, we have
 $$\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{\lambda^2(1 - 3\gamma/\lambda^2)}$$
 and
@@ -337,7 +337,7 @@ For the large-field attractor, we stick to the simple exponential attractor solu
 $$\phi_{\text{ini}} = \frac{1}{\lambda}\log\left(\frac{-2(c_1 \lambda^2 - 3c_1\gamma)}{3\gamma\rho_{\text{tracking}}(\omega - 1)}\right).$$
 If the conditions for the large-field simple exponential attractor solution are not met, we use the small-field attractor solution of the double exponential potential itself, for which not only $\phi_{\text{ini}}$ differs from the simple exponential, yet also $\phi_{\text{ini}}^\prime>0$:
 
-$$\phi_{\text{ini}}^\prime = \sqrt{-3\frac{(c_1 + c_3)\gamma\rho_{\text{tracking}}(1 + \omega)}{c_1 c_2 + c_3 c_4 + 3c_1\gamma + 3c_3\gamma}}$$
+$$\phi_{\text{ini}}^\prime = \sqrt{-3\frac{(1 + c_3)\gamma\rho_{\text{tracking}}(1 + \omega)}{c_2 + c_3 c_4 + 3\gamma + 3c_3\gamma}}$$
 $$\phi_{\text{ini}} = \frac{2c_1^3 c_2^2 + 2c_1^2 c_2^2 c_3 + 4c_1^2 c_2 c_3 c_4 + 4c_1 c_2 c_3^2 c_4 + 2c_1 c_3^2 c_4^2 + 2c_3^3 c_4^2 - 6c_1^3\gamma - 18c_1^2 c_3\gamma - 18c_1 c_3^2\gamma - 6c_3^3\gamma - 3c_1^2\gamma\rho_{\text{tracking}} - 6c_1 c_3\gamma\rho_{\text{tracking}} - 3c_3^2\gamma\rho_{\text{tracking}} + 3c_1^2\gamma\rho_{\text{tracking}}\omega + 6c_1 c_3\gamma\rho_{\text{tracking}}\omega + 3c_3^2\gamma\rho_{\text{tracking}}\omega}{2c_1^3 c_2^3 + 6c_1^2 c_2^2 c_3 c_4 + 6c_1 c_2 c_3^2 c_4^2 + 2c_3^3 c_4^3 - 6c_1^3 c_2\gamma - 12c_1^2 c_2 c_3\gamma - 6c_1 c_2 c_3^2\gamma - 6c_1^2 c_3 c_4\gamma - 12c_1 c_3^2 c_4\gamma - 6c_3^3 c_4\gamma}$$
 For $\phi_{\text{ini}}^\prime<0$, we fall back on the small field-attractor solution of the simple exponential potential to avoid `NaN`.
 ```C
