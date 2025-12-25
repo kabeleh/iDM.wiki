@@ -338,12 +338,16 @@ $$\phi_{\text{ini}} = \frac{1}{\lambda}\log\left(\frac{-2(c_1 \lambda^2 - 3c_1\g
 If the conditions for the large-field simple exponential attractor solution are not met, we use the small-field attractor solution of the double exponential potential itself, for which not only $\phi_{\text{ini}}$ differs from the simple exponential, yet also $\phi_{\text{ini}}^\prime>0$:
 
 $$\phi_{\text{ini}}^\prime = \sqrt{-3\frac{(1 + c_3)\gamma\rho_{\text{tracking}}(1 + \omega)}{c_2 + c_3 c_4 + 3\gamma + 3c_3\gamma}}$$
-$$\phi_{\text{ini}} = \frac{2c_1^3 c_2^2 + 2c_1^2 c_2^2 c_3 + 4c_1^2 c_2 c_3 c_4 + 4c_1 c_2 c_3^2 c_4 + 2c_1 c_3^2 c_4^2 + 2c_3^3 c_4^2 - 6c_1^3\gamma - 18c_1^2 c_3\gamma - 18c_1 c_3^2\gamma - 6c_3^3\gamma - 3c_1^2\gamma\rho_{\text{tracking}} - 6c_1 c_3\gamma\rho_{\text{tracking}} - 3c_3^2\gamma\rho_{\text{tracking}} + 3c_1^2\gamma\rho_{\text{tracking}}\omega + 6c_1 c_3\gamma\rho_{\text{tracking}}\omega + 3c_3^2\gamma\rho_{\text{tracking}}\omega}{2c_1^3 c_2^3 + 6c_1^2 c_2^2 c_3 c_4 + 6c_1 c_2 c_3^2 c_4^2 + 2c_3^3 c_4^3 - 6c_1^3 c_2\gamma - 12c_1^2 c_2 c_3\gamma - 6c_1 c_2 c_3^2\gamma - 6c_1^2 c_3 c_4\gamma - 12c_1 c_3^2 c_4\gamma - 6c_3^3 c_4\gamma}$$
+$$\phi_{\text{ini}} = \frac{c_1 c_2^2 + c_1 c_2^2 c_3 + 2c_1 c_2 c_3 c_4 + 2c_1 c_2 c_3^2 c_4 + c_1 c_3^2 c_4^2 + c_1 c_3^3 c_4^2 - 3c_1\gamma - 9c_1 c_3\gamma - 9c_1 c_3^2\gamma - 3 c_1 c_3^3\gamma - 3\gamma\rho_{\text{tracking}} - 6c_3\gamma\rho_{\text{tracking}} - 3c_3^2\gamma\rho_{\text{tracking}}}{c_1 c_2^3 + 3c_1^2 c_2^2 c_3 c_4 + 3c_1 c_2 c_3^2 c_4^2 + c_1 c_3^3 c_4^3 - 3c_1 c_2\gamma - 6c_1 c_2 c_3\gamma - 3c_1 c_2 c_3^2\gamma - 3c_1 c_3 c_4\gamma - 6c_1 c_3^2 c_4\gamma - 3c_1 c_3^3 c_4\gamma}$$
 For $\phi_{\text{ini}}^\prime<0$, we fall back on the small field-attractor solution of the simple exponential potential to avoid `NaN`.
+
+When we first implemented this, we used `$V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)$`, yet we realised that for shooting to work, we need a shooting parameter that scales the entire potential, and we re-wrote the potential as `$V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]$`. To facilitate the implementation of the attractor solution, we simply redefine $c_3 = c_1 \cdot c_3$ and keep the 'old' code otherwise.
+
 ```C
 case 9: // DoubleExp
         // scf_lambda = -(c1 * c2 + c3 * c4) / (c1 + c3);
         // printf("Double exponential potential selected for attractor ICs\n");
+        c3 = c1 * c3; // For the shooting to work, we need an overall factor for the entire potential. To achieve this in the double exponential potential, I choose to put c1 in front of the sum of both exponentials. This changes the meaning of c3, which was initially implemented for the potential c1*exp(c2*phi)+c3*exp(c4*phi). Now it is c1*exp(c2*phi)+ (c1*c3)*exp(c4*phi).  
         if (c2 > c4)
           scf_lambda = -c4;
         else
