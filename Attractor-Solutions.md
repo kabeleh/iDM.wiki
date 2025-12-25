@@ -229,7 +229,7 @@ V=c_1\exp\left(-c_2 \phi\right)
 ```math
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=1.
 ```
-There is always an attractor solution. We have $\lambda = -c_2$ (constant for all $\phi$), $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$. If `$1 < 3\gamma/c_2^2$`, we used the user provided initial parameters for the scalar field instead a tracking solution.
+There is always an attractor solution. We have $\lambda = -c_2$ (constant for all $\phi$), $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$. If $`1 < 3\gamma/c_2^2`$, we used the user provided initial parameters for the scalar field instead a tracking solution.
 From
 $$2c_1\exp(-c_2\phi) = \rho_{\text{tracking}}(1 - \omega)$$
 we find 
@@ -396,7 +396,7 @@ $$\phi_{\text{ini}}^\prime = \sqrt{-3\frac{(1 + c_3)\gamma\rho_{\text{tracking}}
 $$\phi_{\text{ini}} = \frac{c_1 c_2^2 + c_1 c_2^2 c_3 + 2c_1 c_2 c_3 c_4 + 2c_1 c_2 c_3^2 c_4 + c_1 c_3^2 c_4^2 + c_1 c_3^3 c_4^2 - 3c_1\gamma - 9c_1 c_3\gamma - 9c_1 c_3^2\gamma - 3 c_1 c_3^3\gamma - 3\gamma\rho_{\text{tracking}} - 6c_3\gamma\rho_{\text{tracking}} - 3c_3^2\gamma\rho_{\text{tracking}}}{c_1 c_2^3 + 3c_1^2 c_2^2 c_3 c_4 + 3c_1 c_2 c_3^2 c_4^2 + c_1 c_3^3 c_4^3 - 3c_1 c_2\gamma - 6c_1 c_2 c_3\gamma - 3c_1 c_2 c_3^2\gamma - 3c_1 c_3 c_4\gamma - 6c_1 c_3^2 c_4\gamma - 3c_1 c_3^3 c_4\gamma}$$
 For $\phi_{\text{ini}}^\prime<0$, we fall back on the small field-attractor solution of the simple exponential potential to avoid `NaN`.
 
-When we first implemented this, we used `$V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)$`, yet we realised that for shooting to work, we need a shooting parameter that scales the entire potential, and we re-wrote the potential as `$V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]$`. To facilitate the implementation of the attractor solution, we simply redefine $c_3 = c_1 \cdot c_3$ and keep the 'old' code otherwise.
+When we first implemented this, we used $`V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)`$, yet we realised that for shooting to work, we need a shooting parameter that scales the entire potential, and we re-wrote the potential as $`V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]`$. To facilitate the implementation of the attractor solution, we simply redefine $c_3 = c_1 \cdot c_3$ and keep the 'old' code otherwise.
 
 ```C
       case 9: // DoubleExp
