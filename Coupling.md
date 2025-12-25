@@ -53,6 +53,7 @@ double coupling_scf(
 }
 ```
 The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are [user-defined numbers](https://github.com/kabeleh/iDM/wiki/New-User-Input-Parameters) that are read from the `*.ini`-file respectively set through the python wrapper. $^1$
+If all coupling factors are set to zero, the coupling function returns $0$ right away, to avoid numerical instabilities. If the coupling is present, an issue might arise from very small values of $\phi^\prime$, as this is in the denominator and the coupling contribution would numerically explode. However, since in this case, the scalar field itself does hardly change, its dynamics should not be strongly influenced by its almost zero change. We circumvent this issue by neglecting the scalar field dynamics for the coupling if those are numerically tiny, and only consider the contribution to the coupling stemming from dark matter itself.
 
 If the DM mass depends on the scalar field, there is an additional coupling term depending on the derivative of the DM density with respect to the scalar field, $\rho\prime$. For our distance conjecture–inspired DM mass function
 ```math
