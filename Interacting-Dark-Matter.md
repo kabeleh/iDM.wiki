@@ -65,21 +65,36 @@ To implement this equation into `CLASS`, we have to express the equation in the 
 ```
 This is implemented in `pertubrations.c` as 
 ```C
-dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_prime_scf] * pvecmetric[ppw->index_mt_psi];
+
+    if (pba->has_scf == _TRUE_)
+    {
+
+      /** - ----> field value */
+
+      dy[pv->index_pt_phi_scf] = y[pv->index_pt_mom_scf] + pvecback[pba->index_bg_phi_prime_scf] * pvecmetric[ppw->index_mt_psi];
 
       /** - ----> Klein Gordon equation **/
 
-      dy[pv->index_pt_mom_scf] = -2. * a_prime_over_a * y[pv->index_pt_mom_scf]                          //-2Hp
-                                 - y[pv->index_pt_phi_scf] * (k2 + a2 * pvecback[pba->index_bg_ddV_scf]) // -(k^2 + a^2 d^2V) delta_phi
-                                 - metric_continuity * pvecback[pba->index_bg_phi_prime_scf]             // +3 Psi * phi_prime (Psi in xPand = phi in CLASS)
-                                 - a2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_dV_scf];  // -a^2 Psi V' (phi in xPand = psi in CLASS)
-      if (pba->model_cdm == 2)                                                                           // KBL: for interacting DM, additional terms appear in the KG perturbation equation
+      dy[pv->index_pt_mom_scf] = -2. * a_prime_over_a * y[pv->index_pt_mom_scf]                             //-2Hp
+                                 - y[pv->index_pt_phi_scf] * (k2 + a2 * pvecback[pba->index_bg_ddV_scf])    // -(k^2 + a^2 d^2V) delta_phi
+                                 - metric_continuity * pvecback[pba->index_bg_phi_prime_scf]                // +3 Psi_prime * phi_prime (Psi in xPand = phi in CLASS)
+                                 - 2 * a2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_dV_scf]; // -2a^2 Psi V' (phi in xPand = psi in CLASS)
+      if (pba->model_cdm == 2)                                                                              // KBL: for interacting DM, additional terms appear in the KG perturbation equation
       {
-        dy[pv->index_pt_mom_scf] += -a2 * (pvecback[pba->index_bg_rho_cdm] * ((16 * pba->cdm_c * pba->cdm_c * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * sinh(pba->cdm_c * pvecback[pba->index_bg_phi_scf])) / (6 * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * cos(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) + 2 * cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]) * cos(3 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - 2 * sinh(2 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - sinh(4 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]))) * y[pv->index_pt_phi_scf] // -a^2 m'' n delta_phi
-                                           - 2 * pba->cdm_c / (1 + cosh(2 * pba->cdm_c * pvecback[pba->index_bg_phi_scf])) * y[pv->index_pt_delta_cdm]                                                                                                                                                                                                                                                                                                                                                                                                                                                  // -a^2 m' delta_n);
-                                           + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]))));                                                                                                                                                                                                                                                                                                                                                                                                           //-2a^2 psi * (V' + m' n), Psi in CLASS = phi in xPand
+        cosh_c_phi = cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]);
+        tanh_c_phi = tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]);                                                                                                                                                                                                                                                                                                                                                                  // this is used 4 times. Compute it once and reuse it for performance boost.
+        dy[pv->index_pt_mom_scf] += -a2 * (pvecback[pba->index_bg_rho_cdm] * ((16 * pba->cdm_c * pba->cdm_c * cosh_c_phi * sinh(pba->cdm_c * pvecback[pba->index_bg_phi_scf])) / (6 * cosh_c_phi * cosh_c_phi + 2 * cosh_c_phi * cosh(3 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - 2 * sinh(2 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]) - sinh(4 * pba->cdm_c * pvecback[pba->index_bg_phi_scf]))) * y[pv->index_pt_phi_scf] // -a^2 m'' n delta_phi
+                                           - pba->cdm_c * (1 + tanh_c_phi) * pvecback[pba->index_bg_rho_cdm] * y[pv->index_pt_delta_cdm]                                                                                                                                                                                                                                                                                                  // -a^2 m' delta_n, using m'/m = c (1 + tanh(c phi)) and delta_cdm = delta_n/n
+                                           + 2 * pvecmetric[ppw->index_mt_psi] * pvecback[pba->index_bg_rho_cdm] * (-pba->cdm_c * (1 + tanh_c_phi)));                                                                                                                                                                                                                                                                                     //-2a^2 psi *  m' n, Psi in CLASS = phi in xPand
       }
+    }
 ```
+In order to avoid calling `cosh()` and `tanh()` six time for each evaluation, we added the variables
+```C
+double cosh_c_phi = cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]);
+double tanh_c_phi = tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]); 
+```
+
 For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear, for instance, in the Einstein source terms.
 
 # Einstein Source Equations
