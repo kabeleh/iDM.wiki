@@ -94,6 +94,7 @@ In order to avoid calling `cosh()` and `tanh()` six time for each evaluation, we
 double cosh_c_phi = cosh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]);
 double tanh_c_phi = tanh(pba->cdm_c * pvecback[pba->index_bg_phi_scf]); 
 ```
+In the second-last line, we expressed $`-a^2m\prime\delta n`$ as $`-a^2mn\frac{m\prime}{m}\frac{\delta n}{n}`$ to make use of `rho_cdm` (to get $m_0$) and `delta_cdm`$=\frac{\delta n}{n}$.
 
 For consistency, we remove the scalar field velocity entirely from the source code and expressed all equations in terms of the scalar field momentum, i.e. we used $p=\dot{\delta\phi}-\Psi\dot{\phi}$. This change makes the code slightly shorter in several places, since it cancels $\Psi\dot{\phi}$-terms that appear, for instance, in the Einstein source terms.
 
