@@ -229,48 +229,62 @@ V=c_1\exp\left(-c_2 \phi\right)
 ```math
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=1.
 ```
-There is always an attractor solution. We have $\lambda = -c_2$ (constant for all $\phi$), $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$. From
+There is always an attractor solution. We have $\lambda = -c_2$ (constant for all $\phi$), $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$. If `$1 < 3\gamma/c_2^2$`, we used the user provided initial parameters for the scalar field instead a tracking solution.
+From
 $$2c_1\exp(-c_2\phi) = \rho_{\text{tracking}}(1 - \omega)$$
 we find 
 $$\phi_{\text{ini}} = \frac{1}{c_2}\log\left(\frac{-2(c_1 c_2^2 - 3c_1\gamma)}{3\gamma\rho_{\text{tracking}}(\omega - 1)}\right)$$,
 provided the argument is positive. If not, we use the small-field attractor solution 
 $$\phi_{\text{ini}} = \frac{2c_1 c_2^2 - 6c_1\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2^3 - 6c_1 c_2 \gamma}$$.
 ```C
-case 6: // exponential
+      case 6: // exponential
         scf_lambda = -c2;
-        rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-        pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
-        if (
-            /* c1 > 0 branches */
-            (
-                c1 > 0.0 &&
-                scf_gamma > (1.0 / 3.0) * c2 * c2 &&
-                rho_tracking > 0.0 &&
-                omega_background > 1.0) ||
-            (c1 > 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
-             rho_tracking > 0.0 &&
-             omega_background > 0.0 && omega_background < 1.0) ||
-            /* c1 < 0 branches */
-            (
-                c1 < 0.0 &&
-                scf_gamma > (1.0 / 3.0) * c2 * c2 &&
-                rho_tracking > 0.0 &&
-                omega_background > 0.0 && omega_background < 1.0) ||
-            (c1 < 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
-             rho_tracking > 0.0 &&
-             omega_background > 1.0))
+        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
         {
-          pvecback_integration[pba->index_bi_phi_scf] =
-              log(
-                  -2.0 * (c1 * c2 * c2 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
-              c2;
+          if (pba->background_verbose > 0)
+          {
+            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
+          }
+          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
+          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
+          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
         }
-        // If these conditions are not met, we still need to assign some value. The small-field attractor solution avoids NaN.
         else
-          pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
-                                                        (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+        {
+          rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+          if (
+              /* c1 > 0 branches */
+              (
+                  c1 > 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * c2 * c2 &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 1.0) ||
+              (c1 > 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
+               rho_tracking > 0.0 &&
+               omega_background > 0.0 && omega_background < 1.0) ||
+              /* c1 < 0 branches */
+              (
+                  c1 < 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * c2 * c2 &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 0.0 && omega_background < 1.0) ||
+              (c1 < 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c2 * c2 &&
+               rho_tracking > 0.0 &&
+               omega_background > 1.0))
+          {
+            pvecback_integration[pba->index_bi_phi_scf] =
+                log(
+                    -2.0 * (c1 * c2 * c2 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
+                c2;
+          }
+          // If these conditions are not met, we still need to assign some value. The small-field attractor solution avoids NaN.
+          else
+            pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
+                                                          (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+        }
         break;
 ```
 
@@ -297,39 +311,51 @@ case 7: // SqE
 ```math
 V=c_1\left(\phi^2 + c_2\right)\exp\left(-c_3\phi\right)
 ```
-There are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$. While for the cosmological interesting large-field case no analytic closed-form solution could be derived and we approximate it by the dominant exponential term, a small-field solution was obtained and implemented, which differs from the simple exponential. In the small-field case 'emergency', we use $\phi_{\text{ini}} = \frac{2c_1 c_2 c_3^2 - 6c_1 c_2\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2 c_3^3 - 6c_1 c_2 c_3 \gamma}$ to avoid `NaN`.
+If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density, and we use the user provided initial field values instead of a tracking solution.
 ```C
-case 8: // Bean
-        scf_lambda = -c3;
-        rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-        pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
-        // There is no analytic solution for the large-field attractor in this potential. It is approximated by the exponential potential attractor.
-        if (
-            /* c1 > 0 branches */
-            (
-                c1 > 0.0 &&
-                scf_gamma > (1.0 / 3.0) * c3 * c3 &&
-                rho_tracking > 0.0 &&
-                omega_background > 1.0) ||
-            (c1 > 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
-             rho_tracking > 0.0 &&
-             omega_background > 0.0 && omega_background < 1.0) ||
-            /* c1 < 0 branches */
-            (
-                c1 < 0.0 &&
-                scf_gamma > (1.0 / 3.0) * c3 * c3 &&
-                rho_tracking > 0.0 &&
-                omega_background > 0.0 && omega_background < 1.0) ||
-            (c1 < 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
-             rho_tracking > 0.0 &&
-             omega_background > 1.0))
+if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
         {
-          pvecback_integration[pba->index_bi_phi_scf] =
-              log(
-                  -2.0 * (c1 * c3 * c3 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
-              c3;
+          if (pba->background_verbose > 0)
+          {
+            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
+          }
+          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
+          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
+          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
+        }
+```
+Otherwise, there are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$. While for the cosmological interesting large-field case no analytic closed-form solution could be derived and we approximate it by the dominant exponential term, a small-field solution was obtained and implemented, which differs from the simple exponential. In the small-field case 'emergency', we use $\phi_{\text{ini}} = \frac{2c_1 c_2 c_3^2 - 6c_1 c_2\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2 c_3^3 - 6c_1 c_2 c_3 \gamma}$ to avoid `NaN`.
+```C
+          rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+          // There is no analytic solution for the large-field attractor in this potential. It is approximated by the exponential potential attractor.
+          if (
+              /* c1 > 0 branches */
+              (
+                  c1 > 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * c3 * c3 &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 1.0) ||
+              (c1 > 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
+               rho_tracking > 0.0 &&
+               omega_background > 0.0 && omega_background < 1.0) ||
+              /* c1 < 0 branches */
+              (
+                  c1 < 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * c3 * c3 &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 0.0 && omega_background < 1.0) ||
+              (c1 < 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * c3 * c3 &&
+               rho_tracking > 0.0 &&
+               omega_background > 1.0))
+          {
+            pvecback_integration[pba->index_bi_phi_scf] =
+                log(
+                    -2.0 * (c1 * c3 * c3 - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
+                c3;
+          }
         }
         // If these conditions are not met, we still need to assign some value. The small-field attractor solution---which exists for this potential and is not equal to the small-field attractor of the exponential---avoids NaN. Phi_prime_ini is identical and does not need to be changed.
         else
@@ -343,7 +369,20 @@ case 8: // Bean
 ```math
 V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]
 ```
-The double exponential has early-times as well as late-times attractors:
+If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density, and we use the user provided initial field values instead of a tracking solution.
+```C
+if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
+        {
+          if (pba->background_verbose > 0)
+          {
+            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
+          }
+          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
+          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
+          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
+        }
+```
+Otherwise, the double exponential has early-times as well as late-times attractors:
 $\Gamma_{\phi\rightarrow0}=\frac{(1 + c3) (c2^2 + c3 c4^2)}{(-c2 - c3 c4)^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$ (if $c2>c4>0$).
 However, we couldn't derive a closed-form large-field solution. We approximate one using the flatter exponential component ($\lambda = -\min(c_2, c_4)$. Besides that, we have
 $$\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{\lambda^2(1 - 3\gamma/\lambda^2)}$$
@@ -360,61 +399,74 @@ For $\phi_{\text{ini}}^\prime<0$, we fall back on the small field-attractor solu
 When we first implemented this, we used `$V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)$`, yet we realised that for shooting to work, we need a shooting parameter that scales the entire potential, and we re-wrote the potential as `$V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]$`. To facilitate the implementation of the attractor solution, we simply redefine $c_3 = c_1 \cdot c_3$ and keep the 'old' code otherwise.
 
 ```C
-case 9: // DoubleExp
+      case 9: // DoubleExp
         // scf_lambda = -(c1 * c2 + c3 * c4) / (c1 + c3);
         // printf("Double exponential potential selected for attractor ICs\n");
-        c3 = c1 * c3; // For the shooting to work, we need an overall factor for the entire potential. To achieve this in the double exponential potential, I choose to put c1 in front of the sum of both exponentials. This changes the meaning of c3, which was initially implemented for the potential c1*exp(c2*phi)+c3*exp(c4*phi). Now it is c1*exp(c2*phi)+ (c1*c3)*exp(c4*phi).  
+        c3 = c1 * c3; // For the shooting to work, we need an overall factor for the entire potential. To achieve this in the double exponential potential, I choose to put c1 in front of the sum of both exponentials. This changes the meaning of c3, which was initially implemented for the potential c1*exp(c2*phi)+c3*exp(c4*phi). Now it is c1*exp(c2*phi)+ (c1*c3)*exp(c4*phi).
         if (c2 > c4)
           scf_lambda = -c4;
         else
           scf_lambda = -c2;
-        rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-        pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
-        // There is no analytic solution for the large-field attractor in this potential. It is approximated by the single exponential potential attractor.
-        if (
-            /* c1 > 0 branches */
-            (
-                c1 > 0.0 &&
-                scf_gamma > (1.0 / 3.0) * scf_lambda * scf_lambda &&
-                rho_tracking > 0.0 &&
-                omega_background > 1.0) ||
-            (c1 > 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * scf_lambda * scf_lambda &&
-             rho_tracking > 0.0 &&
-             omega_background > 0.0 && omega_background < 1.0) ||
-            /* c1 < 0 branches */
-            (
-                c1 < 0.0 &&
-                scf_gamma > (1.0 / 3.0) * scf_lambda * scf_lambda &&
-                rho_tracking > 0.0 &&
-                omega_background > 0.0 && omega_background < 1.0) ||
-            (c1 < 0.0 &&
-             scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * scf_lambda * scf_lambda &&
-             rho_tracking > 0.0 &&
-             omega_background > 1.0))
+        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
         {
-          pvecback_integration[pba->index_bi_phi_scf] =
-              log(
-                  -2.0 * (c1 * scf_lambda * scf_lambda - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
-              scf_lambda;
+          if (pba->background_verbose > 0)
+          {
+            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
+          }
+          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
+          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
+          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
         }
-        // If the conditions are not met, we assign the small field attractor solution of the double exponential to avoid NaN.
-        else if (((c1 + c3) * scf_gamma * rho_tracking * (1.0 + omega_background)) /
-                     (c1 * c2 + c3 * c4 + 3.0 * c1 * scf_gamma + 3.0 * c3 * scf_gamma) <
-                 0.0)
-        {
-          // The small-field attractor solution has a different phi_prime_ini. This was not the case for Bean's exponential.
-          pvecback_integration[pba->index_bi_phi_prime_scf] =
-              sqrt(
-                  -3.0 * (((c1 + c3) * scf_gamma * rho_tracking * (1.0 + omega_background)) /
-                          (c1 * c2 + c3 * c4 + 3.0 * c1 * scf_gamma + 3.0 * c3 * scf_gamma)));
-          pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c1 * c1 * c2 * c2 + 2.0 * c1 * c1 * c2 * c2 * c3 + 4.0 * c1 * c1 * c2 * c3 * c4 + 4.0 * c1 * c2 * c3 * c3 * c4 + 2.0 * c1 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 - 6.0 * c1 * c1 * c1 * scf_gamma - 18.0 * c1 * c1 * c3 * scf_gamma - 18.0 * c1 * c3 * c3 * scf_gamma - 6.0 * c3 * c3 * c3 * scf_gamma - 3.0 * c1 * c1 * scf_gamma * rho_tracking - 6.0 * c1 * c3 * scf_gamma * rho_tracking - 3.0 * c3 * c3 * scf_gamma * rho_tracking + 3.0 * c1 * c1 * scf_gamma * rho_tracking * omega_background + 6.0 * c1 * c3 * scf_gamma * rho_tracking * omega_background + 3.0 * c3 * c3 * scf_gamma * rho_tracking * omega_background) /
-                                                        (2.0 * c1 * c1 * c1 * c2 * c2 * c2 + 6.0 * c1 * c1 * c2 * c2 * c3 * c4 + 6.0 * c1 * c2 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 * c4 - 6.0 * c1 * c1 * c1 * c2 * scf_gamma - 12.0 * c1 * c1 * c2 * c3 * scf_gamma - 6.0 * c1 * c2 * c3 * c3 * scf_gamma - 6.0 * c1 * c1 * c3 * c4 * scf_gamma - 12.0 * c1 * c3 * c3 * c4 * scf_gamma - 6.0 * c3 * c3 * c3 * c4 * scf_gamma);
-        }
-        // If these conditions are not met, we still need to assign some value. The small-field attractor solution of the simple exponential avoids NaN. It has again the 'old' phi_prime_ini, which does not need to be changed.
         else
-          pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
-                                                        (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+        {
+          rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+          // There is no analytic solution for the large-field attractor in this potential. It is approximated by the single exponential potential attractor.
+          if (
+              /* c1 > 0 branches */
+              (
+                  c1 > 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * scf_lambda * scf_lambda &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 1.0) ||
+              (c1 > 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * scf_lambda * scf_lambda &&
+               rho_tracking > 0.0 &&
+               omega_background > 0.0 && omega_background < 1.0) ||
+              /* c1 < 0 branches */
+              (
+                  c1 < 0.0 &&
+                  scf_gamma > (1.0 / 3.0) * scf_lambda * scf_lambda &&
+                  rho_tracking > 0.0 &&
+                  omega_background > 0.0 && omega_background < 1.0) ||
+              (c1 < 0.0 &&
+               scf_gamma > 0.0 && scf_gamma < (1.0 / 3.0) * scf_lambda * scf_lambda &&
+               rho_tracking > 0.0 &&
+               omega_background > 1.0))
+          {
+            pvecback_integration[pba->index_bi_phi_scf] =
+                log(
+                    -2.0 * (c1 * scf_lambda * scf_lambda - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
+                scf_lambda;
+          }
+          // If the conditions are not met, we assign the small field attractor solution of the double exponential to avoid NaN.
+          else if (((c1 + c3) * scf_gamma * rho_tracking * (1.0 + omega_background)) /
+                       (c1 * c2 + c3 * c4 + 3.0 * c1 * scf_gamma + 3.0 * c3 * scf_gamma) <
+                   0.0)
+          {
+            // The small-field attractor solution has a different phi_prime_ini. This was not the case for Bean's exponential.
+            pvecback_integration[pba->index_bi_phi_prime_scf] =
+                sqrt(
+                    -3.0 * (((c1 + c3) * scf_gamma * rho_tracking * (1.0 + omega_background)) /
+                            (c1 * c2 + c3 * c4 + 3.0 * c1 * scf_gamma + 3.0 * c3 * scf_gamma)));
+            pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c1 * c1 * c2 * c2 + 2.0 * c1 * c1 * c2 * c2 * c3 + 4.0 * c1 * c1 * c2 * c3 * c4 + 4.0 * c1 * c2 * c3 * c3 * c4 + 2.0 * c1 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 - 6.0 * c1 * c1 * c1 * scf_gamma - 18.0 * c1 * c1 * c3 * scf_gamma - 18.0 * c1 * c3 * c3 * scf_gamma - 6.0 * c3 * c3 * c3 * scf_gamma - 3.0 * c1 * c1 * scf_gamma * rho_tracking - 6.0 * c1 * c3 * scf_gamma * rho_tracking - 3.0 * c3 * c3 * scf_gamma * rho_tracking + 3.0 * c1 * c1 * scf_gamma * rho_tracking * omega_background + 6.0 * c1 * c3 * scf_gamma * rho_tracking * omega_background + 3.0 * c3 * c3 * scf_gamma * rho_tracking * omega_background) /
+                                                          (2.0 * c1 * c1 * c1 * c2 * c2 * c2 + 6.0 * c1 * c1 * c2 * c2 * c3 * c4 + 6.0 * c1 * c2 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 * c4 - 6.0 * c1 * c1 * c1 * c2 * scf_gamma - 12.0 * c1 * c1 * c2 * c3 * scf_gamma - 6.0 * c1 * c2 * c3 * c3 * scf_gamma - 6.0 * c1 * c1 * c3 * c4 * scf_gamma - 12.0 * c1 * c3 * c3 * c4 * scf_gamma - 6.0 * c3 * c3 * c3 * c4 * scf_gamma);
+          }
+          // If these conditions are not met, we still need to assign some value. The small-field attractor solution of the simple exponential avoids NaN. It has again the 'old' phi_prime_ini, which does not need to be changed.
+          else
+            pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
+                                                          (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+        }
         break;
 ```
 ## Error Handling
