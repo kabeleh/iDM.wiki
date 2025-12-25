@@ -82,10 +82,26 @@ The potential has
 ```
 as a general attractor condition. There is no small-field attractor, since $\Gamma \to 0$ for $\phi \to 0$. However, for $c_2 > 0$, there is a large-field attractor as $\Gamma \to 1$ for $\phi \to \infty$. In the large field case, we have $\lambda = -c_2$, $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$, implemented as
 ```C
-scf_lambda = -c2;
-rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background)); 
+case 3: // hyperbolic
+        scf_lambda = -c2;
+        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
+        {
+          if (pba->background_verbose > 0)
+          {
+            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
+          }
+          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
+          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
+          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
+        }
+        else
+        {
+          rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+          
 ```
+The if-clause is evaluated first to avoid `NaN` from a complex root.
+
 Solving $2c_1(1 - \tanh(c_2\phi)) = \rho_{\text{tracking}}(1 - \omega)$ for the initial value yields
 ```math
 \phi_{\text{ini}} = \frac{1}{c_2}\text{atanh}\left(\frac{8c_1 c_2^2 - 6c_1\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1(4c_2^2 - 3\gamma)}\right)
