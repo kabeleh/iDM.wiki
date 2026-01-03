@@ -6,10 +6,3 @@ In `input.c`, the shooting is implemented:
       dxdy[index_guess] = ba.scf_parameters[ba.scf_tuning_index] / ba.Omega0_scf;
       break;
 ```
-
-Another slight change we added to the shooting algorithm was to enforce the closure of the universe, i.e. to make it flat by enforcing $\Omega_\text{tot}=1$, instead of respecting the user provided $\Omega_\phi$:
-```C
-output[i] = ba.background_table[(ba.bt_size - 1) * ba.bg_size + ba.index_bg_rho_tot] / (ba.H0 * ba.H0) - 1;
-```
-This is implemented in the `input_try_unknown_parameters` function in `input.c` and takes the last entry in the background table, i.e. $z=0$, adds $\Omega_\text{tot}$ of all the components, subtracts $1$ to enforce closure/flatness, and returns the rest as the scalar field contribution `output[i]`.
-
