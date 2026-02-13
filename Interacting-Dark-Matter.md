@@ -113,6 +113,13 @@ The same holds for the scalar field background pressure:
 pvecback[pba->index_bg_p_scf] = (phi_prime * phi_prime / (2 * a * a) - V_scf(pba, phi)) / 3.;
 ```
 
+`CLASS` would then go on and add those contributions to the radiation and matter density as a split into a relativist and a non-relativistic contribution:
+```C
+    rho_r += 3. * pvecback[pba->index_bg_p_scf];                                   // field pressure contributes radiation
+    rho_m += pvecback[pba->index_bg_rho_scf] - 3. * pvecback[pba->index_bg_p_scf]; // the rest contributes matter
+```
+We assume that this behaviour makes sense if there is for example an additional scalar field present in the early Universe. However, in our case the scalar field is dark energy, which constitutes its very own (and dominant!) class of energy contribution. _With_ the contribution, i.e. if not commented out, $\Omega_m\sim3$, which is of course way too much. Therefore, we commented out those contributions.
+
 ## $`\delta{\rho}`$ and $`\delta{p}`$
 Changes are necessary to `perturbations.c`:
 
