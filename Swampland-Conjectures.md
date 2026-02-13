@@ -1,1 +1,1 @@
-To assess the swampland conjectures, we computed a few additional quantities and made those available through the Python wrapper `classy`.
+To assess the swampland conjectures, we computed a few additional quantities and made those available through the Python wrapper `classy`. The swampland conjectures are explained in the thesis and in more detail in the [Hitchhiker's Guide to the Swampland](https://arxiv.org/abs/2509.02632). Here, we focus on the technical implementation.
