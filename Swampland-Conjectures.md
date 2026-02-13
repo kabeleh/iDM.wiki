@@ -45,7 +45,6 @@ pba->phi_ini_scf_computed = pvecback_integration[pba->index_bi_phi_scf];
     double AdSDC4_max;                              /**< maximum of AdSDC4 boundary expression during evolution */
     double combined_dSC_min;                        /**< minimum of \f$ (3(dV_p)^2/V^2 - 2 d^2V/d\phi^2/V)/4 \f$ during evolution, a strong form of a combined de Sitter conjecture, stemming from the FLB and the SSWGC. */
     int attractor_regime_scf;                       /**< attractor regime used: 0=no attractor, 1=large-field, 2=approximate, 3=small-field, 4=approximate small-field */
-    
 ```
 
 `cclassy.pxd`
