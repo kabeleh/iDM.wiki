@@ -22,7 +22,6 @@ Which we implemented in
     pba->combined_dSC_min = 0.0;
   }
 ```
-. . .
 The swampland constraints hold at all times. Therefore, I check for the minimum and maximum values that are reached during the cosmological evolution. These extremal values are extracted at the very end, after the cosmological run, and extracted from the background table that stores the individual values at each time step. There are other quantities that are retrieved in this manner, e.g. the conformal age. To profit from synergies and allowing the compiler to unroll a single for-loop in a vectorised way using modern CPU instruction sets, I implemented the retrieval of the extremal swampland values as follows:
 ```C
   /** - In a single fused loop over lines, fill the rest of the
@@ -304,8 +303,9 @@ The swampland constraints hold at all times. Therefore, I check for the minimum 
     }
   }
 ```
+As a cross-check if the correct initial field values are used, I explicitly fetch them from the first entry of the integration vector.
 ```C
-pba->phi_ini_scf_computed = pvecback_integration[pba->index_bi_phi_scf];
+    pba->phi_ini_scf_computed = pvecback_integration[pba->index_bi_phi_scf];
     pba->phi_prime_scf_computed = pvecback_integration[pba->index_bi_phi_prime_scf];
     if (pba->background_verbose > 2)
     {
