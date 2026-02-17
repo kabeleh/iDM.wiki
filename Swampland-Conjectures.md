@@ -400,7 +400,7 @@ As a cross-check if the correct initial field values are used, I explicitly fetc
     }
 ```
 ## The Strong Scalar Weak Gravity Conjecture
-$M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\right)\geq1$
+$M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1$
 ```C
 double sswgc(
     struct background *pba,
