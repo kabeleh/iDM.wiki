@@ -9,25 +9,7 @@ and is implemented in `background.c` as
 ```C
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
-with `rho_cdm_prime` defined as
-```C
-double rho_cdm_prime(
-    struct background *pba,
-    double phi,
-    double *pvecback)
-{
-  if (pba->model_cdm == 2) // Interacting DM model
-  {
-    return -pba->cdm_c * (1. + tanh(pba->cdm_c * phi)) * pvecback[pba->index_bg_rho_cdm];
-  }
-  // else if (pba->model_cdm == 1) // Hubbleian DM model: rho_cdm_prime is wrt the scalar field, since it's for the coupling. d rho / d H is not coupled to the scalar field.
-  // {
-  //   return 0.0; // pvecback[pba->index_bg_rho_cdm] / pvecback[pba->index_bg_H] * pvecback[pba->index_bg_H_prime];
-  // }
-  else
-    return 0.;
-}
-```
+
 
 # Klein–Gordon Equation
 ## Background Order
@@ -63,6 +45,25 @@ This is implemented in `background.c` as:
       dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * dV_scf(pba, y[pba->index_bi_phi_scf], pvecback) / H;
     }
   }
+```
+with `rho_cdm_prime` defined as
+```C
+double rho_cdm_prime(
+    struct background *pba,
+    double phi,
+    double *pvecback)
+{
+  if (pba->model_cdm == 2) // Interacting DM model
+  {
+    return -pba->cdm_c * (1. + tanh(pba->cdm_c * phi)) * pvecback[pba->index_bg_rho_cdm];
+  }
+  // else if (pba->model_cdm == 1) // Hubbleian DM model: rho_cdm_prime is wrt the scalar field, since it's for the coupling. d rho / d H is not coupled to the scalar field.
+  // {
+  //   return 0.0; // pvecback[pba->index_bg_rho_cdm] / pvecback[pba->index_bg_H] * pvecback[pba->index_bg_H_prime];
+  // }
+  else
+    return 0.;
+}
 ```
 
 ## Klein–Gordon Perturbations
