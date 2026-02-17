@@ -6,7 +6,7 @@ The general function for a coupling between dark matter and dark energy is
 ```
 This can be added to the scalar field potential to get an effective potential $V_\textnormal{eff}\prime=V\prime+\Xi/\dot{\phi}$. To achieve this, we implemented the general coupling function into `background.c` as
 ```C
-// General coupling function Xi/phi' that can be added to V' to get V'_eff including a general coupling between DE and DM
+// KBL: General coupling function Xi/phi' that can be added to V' to get V'_eff including a general coupling between DE and DM
 double coupling_scf(
     struct background *pba,
     double rho_cdm_prime, // derivative of dark matter density wrt scalar field respectively H
@@ -33,8 +33,6 @@ double coupling_scf(
   double q2 = pba->scf_parameters[pba->scf_parameters_size - 7];
   double q3 = pba->scf_parameters[pba->scf_parameters_size - 6];
   double q4 = pba->scf_parameters[pba->scf_parameters_size - 5];
-  double exp1 = pba->scf_parameters[pba->scf_parameters_size - 4];
-  double exp2 = pba->scf_parameters[pba->scf_parameters_size - 3];
 
   // Early return if no coupling is present to avoid numerical issues
   if (q1 == 0.0 && q2 == 0.0 && q3 == 0.0 && q4 == 0.0)
@@ -42,14 +40,72 @@ double coupling_scf(
     return 0.0;
   }
 
-  // Guard against division by zero or near-zero phi_prime
-  // Physical justification: if phi' is near zero, phi is not changing, and so it's energy density should not change by its own dynamics, only by the coupling to DM density evolution.
-  if (fabs(pvecback[pba->index_bg_phi_prime_scf]) < 1e-30)
+  // Cache frequently accessed array elements in locals
+  double rho_cdm = pvecback[pba->index_bg_rho_cdm];
+  double rho_scf = pvecback[pba->index_bg_rho_scf];
+
+  // Direct coupling terms (always cheap, no transcendentals)
+  double direct = q3 * rho_cdm + q4 * rho_cdm_prime;
+
+  // If only direct coupling, skip all expensive pow/exp/log computations
+  if (q1 == 0.0 && q2 == 0.0)
   {
-    return q3 * pvecback[pba->index_bg_rho_cdm] + q4 * rho_cdm_prime;
+    return direct;
   }
 
-  return 3 * (pvecback[pba->index_bg_H] / pow(pvecback[pba->index_bg_rho_cdm] + pvecback[pba->index_bg_rho_scf], exp1 - 1)) * (q1 * pow(pvecback[pba->index_bg_rho_scf], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_cdm], exp2) + q2 * pow(pvecback[pba->index_bg_rho_cdm], exp1 - exp2) * pow(pvecback[pba->index_bg_rho_scf], exp2)) / pvecback[pba->index_bg_phi_prime_scf] + q3 * pvecback[pba->index_bg_rho_cdm] + q4 * rho_cdm_prime;
+  // Guard against division by zero or near-zero phi_prime
+  // Physical justification: if phi' is near zero, phi is not changing, and so its energy density
+  // should not change by its own dynamics, only by the coupling to DM density evolution.
+  double phi_prime = pvecback[pba->index_bg_phi_prime_scf];
+  if (fabs(phi_prime) < 1e-20)
+  {
+    if (pba->background_verbose > 2)
+    {
+      printf("Warning: phi' is very small (%e). Using only the direct coupling terms q3=%e and q4=%e.\n",
+             phi_prime, q3 * rho_cdm, q4 * rho_cdm_prime);
+    }
+    return direct;
+  }
+
+  double exp1 = pba->scf_parameters[pba->scf_parameters_size - 4];
+  double exp2 = pba->scf_parameters[pba->scf_parameters_size - 3];
+
+  // Precompute shared exponent differences
+  double e1m1 = exp1 - 1.0;
+  double e1me2 = exp1 - exp2;
+
+  // Replace 5 independent pow() calls with 3 log() + 5 exp().
+  // Each pow(base, y) is internally exp(y*log(base)), so sharing the 3 logarithms
+  // across 5 bases saves 2 transcendental evaluations.
+  double ln_sum = log(rho_cdm + rho_scf);
+  double ln_scf = log(rho_scf);
+  double ln_cdm = log(rho_cdm);
+
+  double inv_sum_e1m1 = exp(-e1m1 * ln_sum); // 1 / (rho_sum)^(exp1-1)
+  double scf_e1me2 = exp(e1me2 * ln_scf);    // rho_scf^(exp1-exp2)
+  double cdm_e2 = exp(exp2 * ln_cdm);        // rho_cdm^exp2
+  double cdm_e1me2 = exp(e1me2 * ln_cdm);    // rho_cdm^(exp1-exp2)
+  double scf_e2 = exp(exp2 * ln_scf);        // rho_scf^exp2
+
+  // Common prefactor: 3 * H / rho_sum^(exp1-1) / phi'
+  double common = 3.0 * pvecback[pba->index_bg_H] * inv_sum_e1m1 / phi_prime;
+
+  double term1 = q1 * scf_e1me2 * cdm_e2;
+  double term2 = q2 * cdm_e1me2 * scf_e2;
+  double indirect = common * (term1 + term2);
+  double result = indirect + direct;
+
+  if (pba->background_verbose > 6)
+  {
+    printf("Coupling term Xi/phi': %e\nComponents: %e, %e, %e, %e\n",
+           result,
+           common * term1,
+           common * term2,
+           q3 * rho_cdm,
+           q4 * rho_cdm_prime);
+  }
+
+  return result;
 }
 ```
 The values of $H$, as well as the DM and scalar field densities $\rho$ are internally computed. The coupling parameters $\mathfrak{a}$, $\mathfrak{b}$, $\mathfrak{c}$, and $\mathfrak{d}$ are [user-defined numbers](https://github.com/kabeleh/iDM/wiki/New-User-Input-Parameters) that are read from the `*.ini`-file respectively set through the python wrapper. $^1$
