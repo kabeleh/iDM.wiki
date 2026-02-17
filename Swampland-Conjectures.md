@@ -3,8 +3,81 @@ To assess the swampland conjectures, we computed a few additional quantities and
 We added various new variables:
 * $\phi_i$
 
-Which we implemented in
-`background_solve()` of `background.c`
+that are implemented as follows:
+
+`background.h`
+```C
+    short attractor_ic_scf;                         /**< whether the scalar field has attractor initial conditions */
+    double phi_ini_scf_computed;                    /**< computed initial \f$ \phi \f$ actually used after attractor/NaN checks */
+    double phi_prime_scf_computed;                  /**< computed initial \f$ d\phi/d\tau \f$ actually used after attractor/NaN checks */
+    double phi_scf_min;                             /**< minimum \f$ \phi \f$ encountered over the background table */
+    double phi_scf_max;                             /**< maximum \f$ \phi \f$ encountered over the background table */
+    double phi_scf_range;                           /**< \f$ \phi_{max}-\phi_{min} \f$ over the background table */
+    double dV_V_scf_min;                            /**< minimum \f$ |dV/d\phi|/V \f$ encountered over the background table (de Sitter Conjecture) */
+    double ddV_V_scf_max;                           /**< maximum \f$ d^2V/d\phi^2/V \f$ encountered over the background table (second de Sitter Conjecture) */
+    double ddV_V_at_dV_V_min;                       /**< \f$ d^2V/d\phi^2/V \f$ evaluated when \f$ |dV/d\phi|/V \f$ reaches its minimum */
+    double dV_V_at_ddV_V_max;                       /**< \f$ |dV/d\phi|/V \f$ evaluated when \f$ d^2V/d\phi^2/V \f$ reaches its maximum */
+    double swgc_expr_min;                           /**< minimum of \f$ 2(d^3V/d\phi^3)^2 - (d^2V/d\phi^2)(d^4V/d\phi^4) - (d^2V/d\phi^2)^2 \f$ (scalar weak gravity conjecture) */
+    double sswgc_min;                               /**< minimum of the strong scalar weak gravity conjecture expression \f$ M_P^2 m^2 \partial_\phi^2(1/m^2) \f$ */
+    double AdSDC2_max;                              /**< maximum of AdSDC2 boundary expression during evolution */
+    double AdSDC4_max;                              /**< maximum of AdSDC4 boundary expression during evolution */
+    double combined_dSC_min;                        /**< minimum of \f$ (3(dV_p)^2/V^2 - 2 d^2V/d\phi^2/V)/4 \f$ during evolution, a strong form of a combined de Sitter conjecture, stemming from the FLB and the SSWGC. */
+    int attractor_regime_scf;                       /**< attractor regime used: 0=no attractor, 1=large-field, 2=approximate, 3=small-field, 4=approximate small-field */
+```
+
+`cclassy.pxd`
+```C
+        double phi_ini_scf_computed
+        double phi_prime_scf_computed
+        double phi_scf_min
+        double phi_scf_max
+        double phi_scf_range
+        double dV_V_scf_min
+        double ddV_V_scf_max
+        double ddV_V_at_dV_V_min
+        double dV_V_at_ddV_V_max
+        double swgc_expr_min
+        double sswgc_min
+        double AdSDC2_max
+        double AdSDC4_max
+        double combined_dSC_min
+        int attractor_regime_scf
+```
+`classy.pyx`
+```C
+            elif name == 'phi_ini_scf_ic':
+                value = self.ba.phi_ini_scf_computed
+            elif name == 'phi_prime_scf_ic':
+                value = self.ba.phi_prime_scf_computed
+            elif name == 'phi_scf_min':
+                value = self.ba.phi_scf_min
+            elif name == 'phi_scf_max':
+                value = self.ba.phi_scf_max
+            elif name == 'phi_scf_range':
+                value = self.ba.phi_scf_range
+            elif name == 'dV_V_scf_min':
+                value = self.ba.dV_V_scf_min
+            elif name == 'ddV_V_scf_max':
+                value = self.ba.ddV_V_scf_max
+            elif name == 'ddV_V_at_dV_V_min':
+                value = self.ba.ddV_V_at_dV_V_min
+            elif name == 'dV_V_at_ddV_V_max':
+                value = self.ba.dV_V_at_ddV_V_max
+            elif name == 'swgc_expr_min':
+                value = self.ba.swgc_expr_min
+            elif name == 'sswgc_min':
+                value = self.ba.sswgc_min
+            elif name == 'AdSDC2_max':
+                value = self.ba.AdSDC2_max
+            elif name == 'AdSDC4_max':
+                value = self.ba.AdSDC4_max
+            elif name == 'combined_dSC_min':
+                value = self.ba.combined_dSC_min
+            elif name == 'attractor_regime_scf':
+                value = self.ba.attractor_regime_scf
+```
+
+The swampland constraints hold at all times. Therefore, we check for the minimum and maximum values of the various swampland parameters that are reached during the cosmological evolution. These extremal values are extracted at the very end, after the cosmological run, and extracted from the background table that stores the individual values at each time step. There are other quantities that are retrieved in this manner, e.g. the conformal age. To profit from synergies and allowing the compiler to unroll a single for-loop in a vectorised way using modern CPU instruction sets, we implemented the retrieval of the extremal swampland values as follows in `background_solve()` in `background.c`:
 ```C
   if (pba->has_scf == _FALSE_)
   {
@@ -22,7 +95,7 @@ Which we implemented in
     pba->combined_dSC_min = 0.0;
   }
 ```
-The swampland constraints hold at all times. Therefore, I check for the minimum and maximum values that are reached during the cosmological evolution. These extremal values are extracted at the very end, after the cosmological run, and extracted from the background table that stores the individual values at each time step. There are other quantities that are retrieved in this manner, e.g. the conformal age. To profit from synergies and allowing the compiler to unroll a single for-loop in a vectorised way using modern CPU instruction sets, I implemented the retrieval of the extremal swampland values as follows:
+. . .
 ```C
   /** - In a single fused loop over lines, fill the rest of the
       background table for quantities that depend on "conformal_age"
@@ -303,6 +376,7 @@ The swampland constraints hold at all times. Therefore, I check for the minimum 
     }
   }
 ```
+## Initial Field Values $\phi_i$
 As a cross-check if the correct initial field values are used, I explicitly fetch them from the first entry of the integration vector.
 ```C
     pba->phi_ini_scf_computed = pvecback_integration[pba->index_bi_phi_scf];
@@ -325,75 +399,19 @@ As a cross-check if the correct initial field values are used, I explicitly fetc
       printf("No scalar field present. No initial field values set.\n");
     }
 ```
-
-`background.h`
+## The Strong Scalar Weak Gravity Conjecture
+$M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\right)\geq1$
 ```C
-    short attractor_ic_scf;                         /**< whether the scalar field has attractor initial conditions */
-    double phi_ini_scf_computed;                    /**< computed initial \f$ \phi \f$ actually used after attractor/NaN checks */
-    double phi_prime_scf_computed;                  /**< computed initial \f$ d\phi/d\tau \f$ actually used after attractor/NaN checks */
-    double phi_scf_min;                             /**< minimum \f$ \phi \f$ encountered over the background table */
-    double phi_scf_max;                             /**< maximum \f$ \phi \f$ encountered over the background table */
-    double phi_scf_range;                           /**< \f$ \phi_{max}-\phi_{min} \f$ over the background table */
-    double dV_V_scf_min;                            /**< minimum \f$ |dV/d\phi|/V \f$ encountered over the background table (de Sitter Conjecture) */
-    double ddV_V_scf_max;                           /**< maximum \f$ d^2V/d\phi^2/V \f$ encountered over the background table (second de Sitter Conjecture) */
-    double ddV_V_at_dV_V_min;                       /**< \f$ d^2V/d\phi^2/V \f$ evaluated when \f$ |dV/d\phi|/V \f$ reaches its minimum */
-    double dV_V_at_ddV_V_max;                       /**< \f$ |dV/d\phi|/V \f$ evaluated when \f$ d^2V/d\phi^2/V \f$ reaches its maximum */
-    double swgc_expr_min;                           /**< minimum of \f$ 2(d^3V/d\phi^3)^2 - (d^2V/d\phi^2)(d^4V/d\phi^4) - (d^2V/d\phi^2)^2 \f$ (scalar weak gravity conjecture) */
-    double sswgc_min;                               /**< minimum of the strong scalar weak gravity conjecture expression \f$ M_P^2 m^2 \partial_\phi^2(1/m^2) \f$ */
-    double AdSDC2_max;                              /**< maximum of AdSDC2 boundary expression during evolution */
-    double AdSDC4_max;                              /**< maximum of AdSDC4 boundary expression during evolution */
-    double combined_dSC_min;                        /**< minimum of \f$ (3(dV_p)^2/V^2 - 2 d^2V/d\phi^2/V)/4 \f$ during evolution, a strong form of a combined de Sitter conjecture, stemming from the FLB and the SSWGC. */
-    int attractor_regime_scf;                       /**< attractor regime used: 0=no attractor, 1=large-field, 2=approximate, 3=small-field, 4=approximate small-field */
-```
-
-`cclassy.pxd`
-```C
-        double phi_ini_scf_computed
-        double phi_prime_scf_computed
-        double phi_scf_min
-        double phi_scf_max
-        double phi_scf_range
-        double dV_V_scf_min
-        double ddV_V_scf_max
-        double ddV_V_at_dV_V_min
-        double dV_V_at_ddV_V_max
-        double swgc_expr_min
-        double sswgc_min
-        double AdSDC2_max
-        double AdSDC4_max
-        double combined_dSC_min
-        int attractor_regime_scf
-```
-`classy.pyx`
-```C
-            elif name == 'phi_ini_scf_ic':
-                value = self.ba.phi_ini_scf_computed
-            elif name == 'phi_prime_scf_ic':
-                value = self.ba.phi_prime_scf_computed
-            elif name == 'phi_scf_min':
-                value = self.ba.phi_scf_min
-            elif name == 'phi_scf_max':
-                value = self.ba.phi_scf_max
-            elif name == 'phi_scf_range':
-                value = self.ba.phi_scf_range
-            elif name == 'dV_V_scf_min':
-                value = self.ba.dV_V_scf_min
-            elif name == 'ddV_V_scf_max':
-                value = self.ba.ddV_V_scf_max
-            elif name == 'ddV_V_at_dV_V_min':
-                value = self.ba.ddV_V_at_dV_V_min
-            elif name == 'dV_V_at_ddV_V_max':
-                value = self.ba.dV_V_at_ddV_V_max
-            elif name == 'swgc_expr_min':
-                value = self.ba.swgc_expr_min
-            elif name == 'sswgc_min':
-                value = self.ba.sswgc_min
-            elif name == 'AdSDC2_max':
-                value = self.ba.AdSDC2_max
-            elif name == 'AdSDC4_max':
-                value = self.ba.AdSDC4_max
-            elif name == 'combined_dSC_min':
-                value = self.ba.combined_dSC_min
-            elif name == 'attractor_regime_scf':
-                value = self.ba.attractor_regime_scf
+double sswgc(
+    struct background *pba,
+    double phi)
+{
+  if (pba->model_cdm == 2) // Interacting DM model
+  {
+    double c = pba->cdm_c;
+    return 2. * c * c * (4. * (1. + tanh(pba->cdm_c * phi)) - 1. / cosh(pba->cdm_c * phi) / cosh(pba->cdm_c * phi));
+  }
+  else
+    return 0.;
+}
 ```
