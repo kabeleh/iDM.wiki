@@ -22,12 +22,15 @@ This is potential-dependent and may not always yield closed-form solutions. In o
 
 # Implementation
 
-The implementation is controlled by the flag `attractor_ic_scf`. When enabled, it computes $\phi_{\text{ini}}$ and $\phi_{\text{ini}}^\prime$ based on the potential type. A potential can have true large-field small-field attractor solutions, as well as approximate attractors, e.g. if the potential can be approximated by an exponential function. To assess which regime is dominant during an MCMC, each solution has a tag `attractor_regime_scf`:
+The implementation is controlled by the flag `attractor_ic_scf`. When enabled, it computes $\phi_{\text{ini}}$ and $\phi_{\text{ini}}^\prime$ based on the potential type.
+
+A potential can have true large-field small-field attractor solutions, as well as approximate attractors, e.g. if the potential can be approximated by an exponential function. To assess which regime is dominant during an MCMC, each solution has a tag `attractor_regime_scf`:
 * 0: no attractor (using given initial field values)
 * 1: true large-field attractor
 * 2: approximate large-field attractor
 * 3: true small-field attractor
-* 4: approximate small-field attractor.
+* 4: approximate small-field attractor
+
 If, for example, the MCMC reveals that the 'best-fit' value for attractor_regime_scf is 1.4, we'd know that the large-field attractor is dominant, yet the conditions for the true large-field attractor are not always met. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
 
 ## Setup
