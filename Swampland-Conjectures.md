@@ -281,81 +281,9 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
         double V_third_deriv = row[col_d3V];
         /** Fourth derivative V''''(phi) */
         double V_fourth_deriv = row[col_d4V];
-
-        /* Update running phi range */
-        if (phi < phi_running_min)
-          phi_running_min = phi;
-        if (phi > phi_running_max)
-          phi_running_max = phi;
-
-        /* V-dependent Swampland diagnostics (skip if V==0 to avoid division) */
-        if (V != 0.0)
-        {
-          double inv_V = 1.0 / V;
-
-          /** |V'_pure|/V for the first de Sitter Conjecture */
-          double dV_over_V = fabs(dV_pure) * inv_V;
-          /** V''/V for the second de Sitter Conjecture */
-          double ddV_over_V = V_second_deriv * inv_V;
-
-          /* Track minimum of |V'|/V and record V''/V at that point */
-          if (dV_over_V < dV_over_V_min)
-          {
-            dV_over_V_min = dV_over_V;
-            ddV_over_V_at_dV_min = ddV_over_V;
-          }
-          /* Track maximum of V''/V and record |V'|/V at that point */
-          if (ddV_over_V > ddV_over_V_max)
-          {
-            ddV_over_V_max = ddV_over_V;
-            dV_over_V_at_ddV_max = dV_over_V;
-          }
-
-          /** SWGC expression: 2*(V''')^2 - V''*V'''' - (V'')^2 */
-          double swgc_expr = 2.0 * V_third_deriv * V_third_deriv - V_second_deriv * V_fourth_deriv - V_second_deriv * V_second_deriv;
-          if (swgc_expr < swgc_running_min)
-            swgc_running_min = swgc_expr;
-
-          /** V'_pure/V ratio for the combined dSC bound
-              (read directly from table — no dV_p_scf() call needed) */
-          double dVp_over_V = dV_pure * inv_V;
-          /** Combined dSC: (3*(V'/V)^2 - 2*V''/V) / 4 */
-          double combined_dSC_expr = 0.25 * (3.0 * dVp_over_V * dVp_over_V - 2.0 * ddV_over_V);
-          if (combined_dSC_expr < combined_dSC_running_min)
-            combined_dSC_running_min = combined_dSC_expr;
-        }
-
-        /* Interacting-DM-specific diagnostics: SSWGC and AdSDC */
-        if (is_interacting_dm)
-        {
-          /** Argument c*phi for hyperbolic functions */
-          double c_times_phi = dm_coupling_c * phi;
-          double tanh_c_phi = tanh(c_times_phi);
-          double cosh_c_phi = cosh(c_times_phi);
-
-          /** SSWGC expression: 2*c^2 * [4*(1+tanh(c*phi)) - sech^2(c*phi)] */
-          double sswgc_expr = 2.0 * dm_coupling_c * dm_coupling_c * (4.0 * (1.0 + tanh_c_phi) - 1.0 / (cosh_c_phi * cosh_c_phi));
-          if (sswgc_expr < sswgc_running_min)
-            sswgc_running_min = sswgc_expr;
-
-          double abs_V = fabs(V);
-          double sqrt_abs_V = sqrt(abs_V);
-          /** 1 - tanh(c*phi): measure of distance from the AdS boundary */
-          double one_minus_tanh = 1.0 - tanh_c_phi;
-
-          /** AdSDC boundary with exponent 1/2: (1-tanh(c*phi)) / |V|^{1/2} */
-          double AdSDC2_expr = one_minus_tanh / sqrt_abs_V;
-          if (AdSDC2_expr > AdSDC2_running_max)
-            AdSDC2_running_max = AdSDC2_expr;
-
-          /** AdSDC boundary with exponent 1/4: (1-tanh(c*phi)) / |V|^{1/4} */
-          double AdSDC4_expr = one_minus_tanh / sqrt(sqrt_abs_V);
-          if (AdSDC4_expr > AdSDC4_running_max)
-            AdSDC4_running_max = AdSDC4_expr;
-        }
-      }
-    }
-
+```
+. . . (computation of the actual swampland parameters is explained in the subsections here in this Wiki chapter).
+```C
     /* Store swampland results into the background struct for the Python wrapper.
        Sentinel values (from rows where V==0 everywhere) are mapped to 0. */
     if (has_scalar_field)
@@ -418,6 +346,23 @@ The de Sitter conjecture puts constraints on the scalar field dynamics by reques
             dV_over_V_at_ddV_max = dV_over_V;
           }
 ```
+
+## Distance Conjecture
+The constraint $`\frac{\Delta \phi}{M_\textnormal{P}}\lesssim10`$ can be checked by accessing
+```
+      pba->phi_scf_min = phi_running_min;
+      pba->phi_scf_max = phi_running_max;
+      pba->phi_scf_range = phi_running_max - phi_running_min;
+```
+which are extracted from the background table
+```C
+        /* Update running phi range */
+        if (phi < phi_running_min)
+          phi_running_min = phi;
+        if (phi > phi_running_max)
+          phi_running_max = phi;
+```
+
 ## Scalar Weak Gravity Conjecture
 Requiring that gravity is always the weakest force, also weaker than scalar interactions, gives rise to the constraint
 $`\frac{1}{M_\textnormal{P}^2}\left(\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\right)^2\leq2\left(\frac{\mathrm{d}^3V}{\mathrm{d}\phi^3}\right)^2-\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\frac{\mathrm{d}^4V}{\mathrm{d}\phi^4}`$,
