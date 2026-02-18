@@ -378,7 +378,7 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
 ```
 
 ## The de Sitter Conjecture
-The de Sitter conjecture puts constraints on the scalar field dynamics by requesting that either $\abs{\nabla V}}/V\geq s_1$ or $\min\left(\Delta V\right)/V\leq s_2$ at every point during the cosmic evolution. That means that one of the two conditions can be violated, yet not both of them at the same time. Therefore, we track the minimal value of $s_1$ and also store the value of $s_2$ at that point, as well as the maximal value of $s_2$ and the value of $s_1$ at the point $s_2$ reaches its maximum.
+The de Sitter conjecture puts constraints on the scalar field dynamics by requesting that either $\left|\nabla V\right|/V\geq s_1$ or $\min\left(\Delta V\right)/V\leq -s_2$ at every point during the cosmic evolution. That means that one of the two conditions can be violated, yet not both of them at the same time. Therefore, we track the minimal value of $s_1$ and also store the value of $s_2$ at that point, as well as the maximal value of $s_2$ and the value of $s_1$ at the point $s_2$ reaches its maximum.
 ```C
           double inv_V = 1.0 / V;
 
