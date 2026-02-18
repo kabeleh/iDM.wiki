@@ -377,6 +377,30 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
   }
 ```
 
+## The de Sitter Conjecture
+The de Sitter conjecture puts constraints on the scalar field dynamics by requesting that either $\abs{\nabla V}}/V\geq s_1$ or $\min\left(\Delta V\right)/V\leq s_2$ at every point during the cosmic evolution. That means that one of the two conditions can be violated, yet not both of them at the same time. Therefore, we track the minimal value of $s_1$ and also store the value of $s_2$ at that point, as well as the maximal value of $s_2$ and the value of $s_1$ at the point $s_2$ reaches its maximum.
+```C
+          double inv_V = 1.0 / V;
+
+          /** |V'_pure|/V for the first de Sitter Conjecture */
+          double dV_over_V = fabs(dV_pure) * inv_V;
+          /** V''/V for the second de Sitter Conjecture */
+          double ddV_over_V = V_second_deriv * inv_V;
+
+          /* Track minimum of |V'|/V and record V''/V at that point */
+          if (dV_over_V < dV_over_V_min)
+          {
+            dV_over_V_min = dV_over_V;
+            ddV_over_V_at_dV_min = ddV_over_V;
+          }
+          /* Track maximum of V''/V and record |V'|/V at that point */
+          if (ddV_over_V > ddV_over_V_max)
+          {
+            ddV_over_V_max = ddV_over_V;
+            dV_over_V_at_ddV_max = dV_over_V;
+          }
+```
+
 ## The Strong Scalar Weak Gravity Conjecture
 $M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1$
 ```C
