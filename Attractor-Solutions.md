@@ -24,7 +24,7 @@ This is potential-dependent and may not always yield closed-form solutions. In o
 
 The implementation is controlled by the flag `attractor_ic_scf`. When enabled, it computes $\phi_{\text{ini}}$ and $\phi_{\text{ini}}^\prime$ based on the potential type.
 
-A potential can have true large-field small-field attractor solutions, as well as approximate attractors, e.g. if the potential can be approximated by an exponential function. To assess which regime is dominant during an MCMC, each solution has a tag `attractor_regime_scf`:
+A potential can have true large-field or small-field attractor solutions, as well as approximate attractors, e.g. if the potential can be approximated by an exponential function. To assess which regime is dominant during an MCMC, each solution has a tag `attractor_regime_scf`:
 * 0: no attractor (using given initial field values)
 * 1: true large-field attractor
 * 2: approximate large-field attractor
