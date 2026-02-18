@@ -10,10 +10,10 @@ double a3 = a2 * a;
 double a4 = a3 * a;
 double H0_sq = pba->H0 * pba->H0;
 ```
-and substituted those in the code. Besides this general substitutions, we have many function- or loop-specific substitutions to accelerate the computation, e.g. by writing for-loops in a way that should make it easy for the compiler to unroll the loop and vectorise the computation, using modern CPU instructions sets, or by expressing first gathering parameter values and caching powers of those values that are repeatetly used. We mention such implementations in the code and the corresponding Wiki sections. An extensive example of the former is the [scalar field potential](https://github.com/kabeleh/iDM/wiki/Scalar-Field-Potential). An example of the latter is the [scalar field coupling to dark matter](https://github.com/kabeleh/iDM/wiki/Coupling).
+and substituted those in the code. Besides this general substitutions, we have many function- or loop-specific substitutions to accelerate the computation, e.g. by writing for-loops in a way that should make it easy for the compiler to unroll the loop and vectorise the computation, using modern CPU instructions sets, or by first gathering parameter values and caching powers of those values that are repeatedly used. We mention such implementations in the code and the corresponding Wiki sections. An extensive example of the former is the [scalar field potential](https://github.com/kabeleh/iDM/wiki/Scalar-Field-Potential). An example of the latter is the [scalar field coupling to dark matter](https://github.com/kabeleh/iDM/wiki/Coupling).
 
 ## Compile flags
-Besides the `CLASS` default compile flag `-O3` I also activated the following flags to speed up the binary:
+Besides the `CLASS` default compile flag `-O3`, we also activated the following flags to speed up the binary:
 ```Makefile
 # your optimization flag
 OPTFLAG = -O3
@@ -21,13 +21,13 @@ OPTFLAG += -funroll-loops -ftree-vectorize -ftree-slp-vectorize -flto=auto -fPIC
 OPTFLAG += -march=native -mtune=native
 OPTFLAG += -fno-math-errno -fno-trapping-math # CLASS does not check for math errors, and these flags allow the compiler to vectorize more code, which can lead to significant speed-ups. See https://gcc.gnu.org/wiki/Vectorization#Floating_Point_Math_Errors for more details.
 ```
-This should encourage the compiler to unroll loops and vectorise whatever is possible, to make use of the modern CPU instruction set. The latter is also encouraged by the `-march=native -mtune=native` flags, that optimise for the specific CPU the compute node is using (AMD EPYC CPUs).
+This should encourage the compiler to unroll loops and vectorise whatever is possible, to make use of the modern CPU instruction set. The latter is also encouraged by the `-march=native -mtune=native` flags, which optimise for the specific CPU the compute node is using (AMD EPYC CPUs).
 
 Additionally, we use profile-guided optimisation. First, the code is compiled with the OPTFLAG and LDFLAG compile flags `-fprofile-generate`. Then, when the code runs under a typical workload, it creates files in a pre-defined folder that inform the compiler about the hot paths of an actual production run. This information is then used in a second compilation with the flags `-fprofile-use` to optimise the binary with the typical use case in mind.
 
 # Stability
 ## Rejecting Unphysical Scalar Field Parameter Combinations
-Some scalar field parameters can lead segfaults when some derived quantities are passed to `Cobaya`. The MCMC run then needs to be resumed. Not only can resuming be avoided, but the entire computation within `CLASS` can sometimes be avoided if the input parameters are checked early on. We implemented the following checks:
+Some scalar field parameters can lead to segfaults when some derived quantities are passed to `Cobaya`. The MCMC run then needs to be resumed. Not only can resuming be avoided, but the entire computation within `CLASS` can sometimes be avoided if the input parameters are checked early on. We implemented the following checks:
 1. $`V\left(\phi\right)=\infty`$ or `NaN`, or any of its derivatives
 2. Scalar field values causing the integration to produce $\infty$ or `NaN`
 3. Scalar field momentum (perturbation) integration producing $\infty$ or `NaN`
@@ -109,7 +109,20 @@ This assures the scalar field potential is always well-defined.
                  pvecback[pba->index_bg_ddV_scf]);
 ```
 
-(4.) To generally ascertain that the evolver returns well-defined output, we implemented a brief additional check directly in the `evolver_ndf15.c`. On the one hand, there is a per-column check for the Jacobian:
+(4.) To generally ascertain that the evolver returns well-defined output, we implemented a brief additional check directly in the `evolver_ndf15.c`. On the one hand, before the main loop, the 'storage' of the integrator is checked for well-defined values. This assures that we start our integration from a proper basis.
+```C
+  /* Catch NaN/Inf in initial derivative evaluation before entering the main loop */
+  for (ii = 1; ii <= neq; ii++)
+  {
+    class_test(isnan(f0[ii]) || isinf(f0[ii]),
+               error_message,
+               "NaN or Inf in initial derivative evaluation (component %d of %d at t=%e). "
+               "The physical model produced unphysical values for these input parameters.",
+               ii, neq, t0);
+  }
+```
+
+On the other hand, there is a per-column check for the Jacobian. It is sufficient to check the entire column, instead of every element individually, as in `C99` $\infty$ and `NaN` propagate through summation. Checking every element individually would cause a too large overhead for little gain. We also considered if it was possible that a sum of well-defined values could reach $\infty$, yet, for a `double` we consider this highly unlikely. The check is implemented as follows:
 ```C
   /* The next section should work regardless of sparse...*/
   /* Evaluate the function at y+delta vectors:*/
@@ -141,21 +154,10 @@ This assures the scalar field potential is always well-defined.
     }
   }
 ```
-On the other hand, before the main loop, the 'storage' of the integrator is checked for well-defined values. This assures that we start our integration from a proper basis.
-```C
-  /* Catch NaN/Inf in initial derivative evaluation before entering the main loop */
-  for (ii = 1; ii <= neq; ii++)
-  {
-    class_test(isnan(f0[ii]) || isinf(f0[ii]),
-               error_message,
-               "NaN or Inf in initial derivative evaluation (component %d of %d at t=%e). "
-               "The physical model produced unphysical values for these input parameters.",
-               ii, neq, t0);
-  }
-```
+
 
 ## Adding New Quantities to Background Table
-When adding new quantities to the background table, space must be reserved for the columns with the additional data. This can easily go forgotten. To implement a little safeguard against this developer-error, we changed `strcpy` to `strncpy` in the `output_print_data()` function in `output.c`:
+When adding new quantities to the background table, space must be reserved for the columns with the additional data. This can easily be missed. To implement a little safeguard against this developer-error, we changed `strcpy` to `strncpy` in the `output_print_data()` function in `output.c`:
 ```C
 strncpy(thetitle, titles, _MAXTITLESTRINGLENGTH_ - 1);
   thetitle[_MAXTITLESTRINGLENGTH_ - 1] = '\0';
