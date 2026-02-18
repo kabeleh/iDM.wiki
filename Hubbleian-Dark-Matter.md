@@ -106,7 +106,7 @@ Dividing by $H$ yields
 ```math
 \frac{H^{\prime\prime}}{H}=\frac{\rho^{\prime\prime}}{2\rho}-\frac{\left(\rho^{\prime}\right)^2}{4\rho^2}.
 ```
-Next, we use the continuity equation $\rho^\prime=-3H\left(\rho+p\right) and take the time derivative, which yields
+Next, we use the continuity equation $`\rho^\prime=-3H\left(\rho+p\right)`$ and take the time derivative, which yields
 ```math
 \rho^{\prime\prime}=-3H^\prime\left(\rho+p\right)-3H\left(\rho^\prime+p^\prime\right).
 ```
