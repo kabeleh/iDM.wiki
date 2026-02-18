@@ -35,15 +35,25 @@ This is implemented in `background.c` as:
     /** - Scalar field equation: \f$ \phi'' + 2 a H \phi' + a^2 (dV + rho') = 0 \f$  (note H is wrt cosmological time)
         written as \f$ d\phi/dlna = phi' / (aH) \f$ and \f$ d\phi'/dlna = -2*phi' - (a/H) (dV + rho_prime) \f$ */
     dy[pba->index_bi_phi_scf] = y[pba->index_bi_phi_prime_scf] / a / H;
+    /** - Use the pre-computed effective derivative pvecback[index_bg_dV_scf]
+        (= V'_pure + coupling) from background_functions() above,
+        avoiding a redundant dV_p_scf() switch + coupling_scf() evaluation. */
     if (pba->model_cdm == 2)
     {
-      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * dV_scf(pba, y[pba->index_bi_phi_scf], pvecback) / H // KBL: Added pvecback in dV_scf for coupling
-                                        - a * rho_cdm_prime(pba, y[pba->index_bi_phi_scf], pvecback) / H;                             // rho_cdm_prime is part of the Klein–Gordon equation
+      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * pvecback[pba->index_bg_dV_scf] / H - a * rho_cdm_prime(pba, y[pba->index_bi_phi_scf], pvecback) / H; // rho_cdm_prime is part of the Klein–Gordon equation
     }
     else
     {
-      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * dV_scf(pba, y[pba->index_bi_phi_scf], pvecback) / H;
+      dy[pba->index_bi_phi_prime_scf] = -2 * y[pba->index_bi_phi_prime_scf] - a * pvecback[pba->index_bg_dV_scf] / H;
     }
+
+    /** - Check for NaN/Inf in scalar field derivatives (can happen for extreme parameter combinations) */
+    class_test(isnan(dy[pba->index_bi_phi_scf]) || isinf(dy[pba->index_bi_phi_scf]) ||
+                   isnan(dy[pba->index_bi_phi_prime_scf]) || isinf(dy[pba->index_bi_phi_prime_scf]),
+               error_message,
+               "NaN or Inf in scalar field background derivatives at a=%e, phi=%e, phi_prime=%e. "
+               "This typically indicates extreme/unphysical scalar field parameters.",
+               a, y[pba->index_bi_phi_scf], y[pba->index_bi_phi_prime_scf]);
   }
 ```
 with `rho_cdm_prime` defined as
