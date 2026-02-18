@@ -400,6 +400,17 @@ The de Sitter conjecture puts constraints on the scalar field dynamics by reques
             dV_over_V_at_ddV_max = dV_over_V;
           }
 ```
+## Scalar Weak Gravity Conjecture
+Requiring that gravity is always the weakest force, also weaker than scalar interactions, gives rise to the constraint
+$`\frac{1}{M_\textnormal{P}^2}\left(\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\right)^2\leq2\left(\frac{\mathrm{d}^3V}{\mathrm{d}\phi^3}\right)^2-\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\frac{\mathrm{d}^4V}{\mathrm{d}\phi^4}`$,
+which is implemented as
+```C
+          /** SWGC expression: 2*(V''')^2 - V''*V'''' - (V'')^2 */
+          double swgc_expr = 2.0 * V_third_deriv * V_third_deriv - V_second_deriv * V_fourth_deriv - V_second_deriv * V_second_deriv;
+          if (swgc_expr < swgc_running_min)
+            swgc_running_min = swgc_expr;
+```
+If swampland constraints are enforced, negative values can then be discarded, e.g. through a corresponding likelihood constraint in Cobaya.
 
 ## The Strong Scalar Weak Gravity Conjecture
 $M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1$
