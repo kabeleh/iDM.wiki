@@ -437,3 +437,16 @@ $M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\rig
           if (sswgc_expr < sswgc_running_min)
             sswgc_running_min = sswgc_expr;
 ```
+
+## The Strong Scalar Festina Lente Bound
+Combining the Festina Lente bound with the strong scalar weak gravity conjecture leads to a constraint on the DE potential that is even more demanding than the de Sitter conjecture: $`\frac{M_\textnormal{P}^2}{4}\left(\frac{3\left(V^\prime\right)^2}{V^2}-\frac{2V^{\prime\prime}}{V}\right)\geq1`$
+```C
+          /** V'_pure/V ratio for the combined dSC bound
+              (read directly from table — no dV_p_scf() call needed) */
+          double dVp_over_V = dV_pure * inv_V;
+          /** Combined dSC: (3*(V'/V)^2 - 2*V''/V) / 4 */
+          double combined_dSC_expr = 0.25 * (3.0 * dVp_over_V * dVp_over_V - 2.0 * ddV_over_V);
+          if (combined_dSC_expr < combined_dSC_running_min)
+            combined_dSC_running_min = combined_dSC_expr;
+```
+We use dV_pure, since in our definition of dV (not pure), the additional generalised coupling between DE and DM is present. We don't need this to evaluate the swampland conjecture, as it is a constraint on the scalar field dynamics. For the swampland constraints, we take the 'pure' scalar field potential without additional coupling.
