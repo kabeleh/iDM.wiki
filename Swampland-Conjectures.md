@@ -305,7 +305,7 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
   }
 ```
 ## The Anti–de Sitter Conjecture
-$`m=m_0\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\abs{V}^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$ can give a lower mass bound on the unknown dark matter mass $m_0$. `CLASS` does not use an absolute mass scale for DM at any point, yet, with this routine we could at least obtain a lower bound on DM mass compatible with this model and observational data.
+$`m=m_0\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$ can give a lower mass bound on the unknown dark matter mass $m_0$. `CLASS` does not use an absolute mass scale for DM at any point, yet, with this routine we could at least obtain a lower bound on DM mass compatible with this model and observational data.
 ```C
          double abs_V = fabs(V);
           double sqrt_abs_V = sqrt(abs_V);
