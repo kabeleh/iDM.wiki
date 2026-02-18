@@ -1,3 +1,67 @@
+We present all potentials with proper formatting in the thesis. Here, we would like to motivate our implementation in `background.c`. The potentials have up to 4 constants ($c_1$ to $c_4$) and depend on the scalar field $\phi$. While for the actual cosmological computation the potential only gets evaluated once, we implemented additional checks to discard unphysical parts of the parameter space early on during the MCMC, e.g. when the potential or one of its derivatives evaluates to $\infty$ or `NaN`. To avoid evaluating the potential several times, we decided to do it once, store the value, and then just point to the stored value. This is done once at each time step. Furthermore, the third and fourth derivative are only needed for some of the swampland constraints. It is optional to evaluate those (it is done if the `long_info` is requested). This is implemented as follows in `background.c`:
+```C
+  /* Scalar field */
+  if (pba->has_scf == _TRUE_)
+  {
+    phi = pvecback_B[pba->index_bi_phi_scf];
+    phi_prime = pvecback_B[pba->index_bi_phi_prime_scf];
+    pvecback[pba->index_bg_phi_scf] = phi;             // value of the scalar field phi
+    pvecback[pba->index_bg_phi_prime_scf] = phi_prime; // value of the scalar field phi derivative wrt conformal time
+
+    /* Compute V, V', V'' (and optionally V''', V'''') in a single call.
+       This avoids redundant extraction of c1–c4 and redundant switch dispatch
+       that the separate V_scf/dV_p_scf/ddV_scf/d3V_scf/d4V_scf would each do. */
+    double V_phi, dV_p, ddV_val;
+    if (return_format == long_info)
+    {
+      double d3V_val, d4V_val;
+      V_scf_derivs(pba, phi, &V_phi, &dV_p, &ddV_val, &d3V_val, &d4V_val);
+      pvecback[pba->index_bg_d3V_scf] = d3V_val;
+      pvecback[pba->index_bg_d4V_scf] = d4V_val;
+    }
+    else
+    {
+      V_scf_derivs(pba, phi, &V_phi, &dV_p, &ddV_val, NULL, NULL);
+    }
+
+    double KE = phi_prime * phi_prime / (2 * a2); // kinetic energy term (reuse a2)
+
+    pvecback[pba->index_bg_V_scf] = V_phi;
+    pvecback[pba->index_bg_dV_p_scf] = dV_p;                                                                // pure derivative (no coupling) — cached for swampland diagnostics
+    pvecback[pba->index_bg_dV_scf] = dV_p + coupling_scf(pba, rho_cdm_prime(pba, phi, pvecback), pvecback); // V'_eff = V'_pure + coupling
+    pvecback[pba->index_bg_ddV_scf] = ddV_val;
+
+    /* Check for NaN/Inf in scalar field potential and its derivatives.
+       This catches extreme parameter combinations (e.g. very large phi * c2
+       in the DoubleExp potential) before they propagate further. */
+    class_test(isnan(V_phi) || isinf(V_phi) || isnan(dV_p) || isinf(dV_p) || isnan(ddV_val) || isinf(ddV_val),
+               pba->error_message,
+               "NaN or Inf in scalar field potential at phi=%e (V=%e, dV=%e, ddV=%e). "
+               "The scalar field parameter combination is likely unphysical.",
+               phi, V_phi, dV_p, ddV_val);
+
+    class_test(isnan(pvecback[pba->index_bg_dV_scf]) || isinf(pvecback[pba->index_bg_dV_scf]),
+               pba->error_message,
+               "NaN or Inf in effective scalar field derivative dV_eff at phi=%e. "
+               "The coupling or scalar field parameters may be unphysical.",
+               phi);
+
+    pvecback[pba->index_bg_rho_scf] = (KE + V_phi) / 3.; // energy of the scalar field
+    pvecback[pba->index_bg_p_scf] = (KE - V_phi) / 3.;   // pressure of the scalar field
+    rho_tot += pvecback[pba->index_bg_rho_scf];
+    p_tot += pvecback[pba->index_bg_p_scf];
+    dp_dloga += 0.0; /** <-- This depends on a_prime_over_a, so we cannot add it now! */
+    // KBL: Do NOT add scalar field to rho_m when it acts as dark energy (quintessence).
+    // The original CLASS code below splits scf into relativistic and non-relativistic parts,
+    // but this is incorrect for tracking quintessence models where the scf IS dark energy.
+    // Otherwise, Omega_scf is added 4 times to Omega_m, which yields roughly Omega_m=0.7*4=2.8 in MCMC as mean value. This is probably because DE is then dominating the entire energy budget.
+    // rho_r += 3. * pvecback[pba->index_bg_p_scf];                                   // field pressure contributes radiation
+    // rho_m += pvecback[pba->index_bg_rho_scf] - 3. * pvecback[pba->index_bg_p_scf]; // the rest contributes matter
+    // printf(" a= %e, Omega_scf = %f, \n ",a, pvecback[pba->index_bg_rho_scf]/rho_tot );
+  }
+```
+
+The potentials themselves are implemented in a single function, to avoid retrieving the value of $\phi$ or the scalar field parameters $c_1$ to $c_4$ several times:
 ```C
 /**
  * Compute the scalar field potential and all its derivatives up to
