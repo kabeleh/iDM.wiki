@@ -33,6 +33,7 @@ Some scalar field parameters can lead segfaults when some derived quantities are
 3. Scalar field momentum (perturbation) integration producing $\infty$ or `NaN`
 4. General check in evolver for $\infty$ or `NaN` results during integration
 These checks are implemented as follows:
+
 (1.) First (directly with the initial scalar field values, before any expensive ODE integration is done) in the `background_checks()` function in `background.c`
 ```C
     class_test(isnan(V_check) || isinf(V_check) ||
@@ -108,7 +109,50 @@ This assures the scalar field potential is always well-defined.
                  pvecback[pba->index_bg_ddV_scf]);
 ```
 
-(4.) 
+(4.) To generally ascertain that the evolver returns well-defined output, we implemented a brief additional check directly in the `evolver_ndf15.c`. On the one hand, there is a per-column check for the Jacobian:
+```C
+  /* The next section should work regardless of sparse...*/
+  /* Evaluate the function at y+delta vectors:*/
+  for (j = 1; j <= colmax; j++)
+  {
+    for (i = 1; i <= neq; i++)
+    {
+      nj_ws->yydel[i] = nj_ws->ydel_Fdel[i][j];
+    }
+    class_call((*derivs)(t, nj_ws->yydel + 1, nj_ws->ffdel + 1,
+                         parameters_and_workspace_for_derivs, error_message),
+               error_message, error_message);
+
+    *nfe += 1;
+    {
+      double finite_check = 0.0;
+      for (i = 1; i <= neq; i++)
+      {
+        nj_ws->ydel_Fdel[i][j] = nj_ws->ffdel[i];
+        finite_check += nj_ws->ffdel[i];
+      }
+      /* A single isfinite() check on the accumulated sum catches any NaN or Inf
+         component, since NaN/Inf propagate through addition (IEEE 754). */
+      class_test(!isfinite(finite_check),
+                 error_message,
+                 "numjac: NaN or Inf detected in derivative vector at t=%e. "
+                 "This usually means the physical model produced unphysical values.",
+                 t);
+    }
+  }
+```
+On the other hand, before the main loop, the 'storage' of the integrator is checked for well-defined values. This assures that we start our integration from a proper basis.
+```C
+  /* Catch NaN/Inf in initial derivative evaluation before entering the main loop */
+  for (ii = 1; ii <= neq; ii++)
+  {
+    class_test(isnan(f0[ii]) || isinf(f0[ii]),
+               error_message,
+               "NaN or Inf in initial derivative evaluation (component %d of %d at t=%e). "
+               "The physical model produced unphysical values for these input parameters.",
+               ii, neq, t0);
+  }
+```
 
 ## Adding New Quantities to Background Table
 When adding new quantities to the background table, space must be reserved for the columns with the additional data. This can easily go forgotten. To implement a little safeguard against this developer-error, we changed `strcpy` to `strncpy` in the `output_print_data()` function in `output.c`:
