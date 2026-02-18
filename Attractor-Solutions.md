@@ -31,7 +31,7 @@ A potential can have true large-field or small-field attractor solutions, as wel
 * 3: true small-field attractor
 * 4: approximate small-field attractor
 
-If, for example, the MCMC reveals that the 'best-fit' value for attractor_regime_scf is 1.4, we'd know that the large-field attractor is dominant, yet the conditions for the true large-field attractor are not always met. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
+If, for example, the MCMC reveals that the 'best-fit' value for `attractor_regime_scf` is 1.4, we'd know that the large-field attractor is dominant, yet the conditions for the true large-field attractor are not always met. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
 
 ## Setup
 We first retrieve the potential parameters from the user input and set the background to be radiation dominated.
@@ -306,7 +306,7 @@ From
 ```math
 \Gamma=\frac{VV^{\prime\prime}}{\left(V^\prime\right)^2}=\frac{c^{4+p}(c-4-p)e^{c\phi^2}\phi^{-p} - c^{4+p}(-c+4-p)e^{c\phi^2}(-1-p)p\phi^{-2-p} - 4c^{5+p}e^{c\phi^2}p\phi^{-p}}{(-c^{4+p}e^{c\phi^2}p\phi^{-1-p} + 2c^{5+p}e^{c\phi^2}\phi^{1-p})^2}
 ```
-we can deduce that there is always an attractor solution, since the large-field limit is $\Gamma=1$ and the small-field limit is $\Gamma=1+1/p$. However, to get $\phi_{\text{ini}}$ we need a shooting algorithm and prefer to rely on MCMC and find the best-fit initial conditions through it instead.
+we can deduce that there is always an attractor solution, since the large-field limit is $\Gamma=1$ and the small-field limit is $\Gamma=1+1/p$. However, to get $\phi_{\text{ini}}$ we need a shooting algorithm. We prefer to rely on MCMC and find the best-fit initial conditions through it instead.
 ```C
 case 7: // SqE
         // pvecback_integration[pba->index_bi_phi_prime_scf] = 0.;
