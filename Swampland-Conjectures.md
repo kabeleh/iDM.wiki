@@ -391,4 +391,4 @@ Combining the Festina Lente bound with the strong scalar weak gravity conjecture
           if (combined_dSC_expr < combined_dSC_running_min)
             combined_dSC_running_min = combined_dSC_expr;
 ```
-We use dV_pure, since in our definition of dV (not pure), the additional generalised coupling between DE and DM is present. We don't need this to evaluate the swampland conjecture, as it is a constraint on the scalar field dynamics. For the swampland constraints, we take the 'pure' scalar field potential without additional coupling.
+We use `dV_pure`, since in our definition of `dV` (not pure), the additional generalised coupling between DE and DM is present. We don't need this to evaluate the swampland conjecture, as it is a constraint on the scalar field dynamics. For the swampland constraints, we take the 'pure' scalar field potential without additional coupling.
