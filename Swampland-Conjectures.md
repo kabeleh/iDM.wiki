@@ -1,15 +1,22 @@
 To assess the swampland conjectures, we computed a few additional quantities and made those available through the Python wrapper `classy`. The swampland conjectures are explained in the thesis and in more detail in the [Hitchhiker's Guide to the Swampland](https://arxiv.org/abs/2509.02632). Here, we focus on the technical implementation.
 
 We added various new variables:
-* $\phi_i$
+* $\phi_{\max}$
+* $\phi_{\min}$
+* $\Delta\phi$
+* de Sitter Conjecture $s_1=\frac{\left|\nabla V\right|}{V}$ (minimal value reached)
+* de Sitter Conjecture $s_2=\frac{\text{min}\left(\Delta V\right)}{V}$ (maximal value reached)
+* $s_1$ @ maximum of $s_2$
+* $s_2$ @ minimum of $s_1$
+* a parameter to track the scalar weak gravity conjecture $`\frac{1}{M_\textnormal{P}^2}\left(\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\right)^2\leq2\left(\frac{\mathrm{d}^3V}{\mathrm{d}\phi^3}\right)^2-\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\frac{\mathrm{d}^4V}{\mathrm{d}\phi^4}`$
+* a parameter to track the strong scalar weak gravity conjecture $`M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1`$
+* a parameter to track the strong scalar Festina Lente bound $`\frac{M_\textnormal{P}^2}{4}\left(\frac{3\left(V^\prime\right)^2}{V^2}-\frac{2V^{\prime\prime}}{V}\right)\geq1`$
+* a lower bound on the dark matter mass $m_0$ by the anti–de Sitter conjecture with and without scale separation $`m=m_0\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$
 
 that are implemented as follows:
 
 `background.h`
 ```C
-    short attractor_ic_scf;                         /**< whether the scalar field has attractor initial conditions */
-    double phi_ini_scf_computed;                    /**< computed initial \f$ \phi \f$ actually used after attractor/NaN checks */
-    double phi_prime_scf_computed;                  /**< computed initial \f$ d\phi/d\tau \f$ actually used after attractor/NaN checks */
     double phi_scf_min;                             /**< minimum \f$ \phi \f$ encountered over the background table */
     double phi_scf_max;                             /**< maximum \f$ \phi \f$ encountered over the background table */
     double phi_scf_range;                           /**< \f$ \phi_{max}-\phi_{min} \f$ over the background table */
@@ -22,13 +29,10 @@ that are implemented as follows:
     double AdSDC2_max;                              /**< maximum of AdSDC2 boundary expression during evolution */
     double AdSDC4_max;                              /**< maximum of AdSDC4 boundary expression during evolution */
     double combined_dSC_min;                        /**< minimum of \f$ (3(dV_p)^2/V^2 - 2 d^2V/d\phi^2/V)/4 \f$ during evolution, a strong form of a combined de Sitter conjecture, stemming from the FLB and the SSWGC. */
-    int attractor_regime_scf;                       /**< attractor regime used: 0=no attractor, 1=large-field, 2=approximate, 3=small-field, 4=approximate small-field */
 ```
 
 `cclassy.pxd`
 ```C
-        double phi_ini_scf_computed
-        double phi_prime_scf_computed
         double phi_scf_min
         double phi_scf_max
         double phi_scf_range
@@ -41,14 +45,9 @@ that are implemented as follows:
         double AdSDC2_max
         double AdSDC4_max
         double combined_dSC_min
-        int attractor_regime_scf
 ```
 `classy.pyx`
 ```C
-            elif name == 'phi_ini_scf_ic':
-                value = self.ba.phi_ini_scf_computed
-            elif name == 'phi_prime_scf_ic':
-                value = self.ba.phi_prime_scf_computed
             elif name == 'phi_scf_min':
                 value = self.ba.phi_scf_min
             elif name == 'phi_scf_max':
@@ -73,8 +72,6 @@ that are implemented as follows:
                 value = self.ba.AdSDC4_max
             elif name == 'combined_dSC_min':
                 value = self.ba.combined_dSC_min
-            elif name == 'attractor_regime_scf':
-                value = self.ba.attractor_regime_scf
 ```
 
 The swampland constraints hold at all times. Therefore, we check for the minimum and maximum values of the various swampland parameters that are reached during the cosmological evolution. These extremal values are extracted at the very end, after the cosmological run, and extracted from the background table that stores the individual values at each time step. There are other quantities that are retrieved in this manner, e.g. the conformal age. To profit from synergies and allowing the compiler to unroll a single for-loop in a vectorised way using modern CPU instruction sets, we implemented the retrieval of the extremal swampland values as follows in `background_solve()` in `background.c`:
