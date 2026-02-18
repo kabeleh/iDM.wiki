@@ -24,7 +24,7 @@ m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 6. `exponential`:  $`V\left(\phi\right) = c_1 \exp\left(-c_2 \phi\right)`$
 7. `SqE`:          $`V\left(\phi\right) = c_1^{(c_2+4)} \phi^{-c_2} \exp\left(c_1 \phi^2\right)`$
 8. `Bean`:         $`V\left(\phi\right) = c_1 \left[\left(c_4 - \phi\right)^2 + c_2\right] \exp\left(-c_3 \phi\right)`$
-9. `DoubleExp`:    $`V\left(\phi\right) = c_1 \exp\left(-c_2 \phi\right) + c_3 \exp\left(-c_4 \phi\right)`$
+9. `DoubleExp`:    $`V\left(\phi\right) = c_1 \left(\exp\left(-c_2 \phi\right) + c_3 \exp\left(-c_4 \phi\right)\right)`$
 
 
 Furthermore, I implemented changes to the scalar field parameters, which also govern the generalised coupling between DM and DE. For scalar fields, `CLASS` takes all input parameters as a comma-separated list from a single line. I extended this line to obtain all 4 free constants in the scalar field potential, the 6 free coupling parameters between DM and DE, as well as the initial field values for $\phi$ and $\phi\prime$:
