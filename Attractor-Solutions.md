@@ -493,26 +493,3 @@ if (!isfinite(pvecback_integration[pba->index_bi_phi_prime_scf]))
       pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
     }
 ```
-### Initial Field Values $\phi_i$
-As a cross-check if the correct initial field values are used, I explicitly fetch them from the first entry of the integration vector.
-```C
-    pba->phi_ini_scf_computed = pvecback_integration[pba->index_bi_phi_scf];
-    pba->phi_prime_scf_computed = pvecback_integration[pba->index_bi_phi_prime_scf];
-    if (pba->background_verbose > 2)
-    {
-      printf("[background] attractor_regime_scf=%d, phi_ini_scf_computed=%e, phi_prime_scf_computed=%e\n",
-             pba->attractor_regime_scf,
-             pba->phi_ini_scf_computed,
-             pba->phi_prime_scf_computed);
-    }
-  }
-  else
-  {
-    pba->phi_ini_scf_computed = 0.0;
-    pba->phi_prime_scf_computed = 0.0;
-    pba->attractor_regime_scf = 0;
-    if (pba->background_verbose > 0)
-    {
-      printf("No scalar field present. No initial field values set.\n");
-    }
-```
