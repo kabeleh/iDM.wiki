@@ -413,18 +413,9 @@ which is implemented as
 If swampland constraints are enforced, negative values can then be discarded, e.g. through a corresponding likelihood constraint in Cobaya.
 
 ## The Strong Scalar Weak Gravity Conjecture
-$M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1$
+$M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1$ puts a constraint on the dark matter mass term dynamics, such that the minimum of the expression should be larger than 1 (not enforced in CLASS, but made available to the Python wrapper, such that the minimal value of the SSWGC that is reached during cosmological evolution can be used as likelihood constraint:
 ```C
-double sswgc(
-    struct background *pba,
-    double phi)
-{
-  if (pba->model_cdm == 2) // Interacting DM model
-  {
-    double c = pba->cdm_c;
-    return 2. * c * c * (4. * (1. + tanh(pba->cdm_c * phi)) - 1. / cosh(pba->cdm_c * phi) / cosh(pba->cdm_c * phi));
-  }
-  else
-    return 0.;
-}
+          double sswgc_expr = 2.0 * dm_coupling_c * dm_coupling_c * (4.0 * (1.0 + tanh_c_phi) - 1.0 / (cosh_c_phi * cosh_c_phi));
+          if (sswgc_expr < sswgc_running_min)
+            sswgc_running_min = sswgc_expr;
 ```
