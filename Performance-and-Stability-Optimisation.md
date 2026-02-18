@@ -21,7 +21,9 @@ OPTFLAG += -funroll-loops -ftree-vectorize -ftree-slp-vectorize -flto=auto -fPIC
 OPTFLAG += -march=native -mtune=native
 OPTFLAG += -fno-math-errno -fno-trapping-math # CLASS does not check for math errors, and these flags allow the compiler to vectorize more code, which can lead to significant speed-ups. See https://gcc.gnu.org/wiki/Vectorization#Floating_Point_Math_Errors for more details.
 ```
-This should encourage the compiler to unroll loops and vectorise whatever is possible, to make use of the modern CPU instruction set. The latter is also encouraged by the `-march=native -mtune=native` flags, that optimise for the specific CPU the compute node is using (AMD EPYC CPUs). 
+This should encourage the compiler to unroll loops and vectorise whatever is possible, to make use of the modern CPU instruction set. The latter is also encouraged by the `-march=native -mtune=native` flags, that optimise for the specific CPU the compute node is using (AMD EPYC CPUs).
+
+Additionally, we use profile-guided optimisation. First, the code is compiled with the OPTFLAG and LDFLAG compile flags `-fprofile-generate`. Then, when the code runs under a typical workload, it creates files in a pre-defined folder that inform the compiler about the hot paths of an actual production run. This information is then used in a second compilation with the flags `-fprofile-use` to optimise the binary with the typical use case in mind.
 
 # Stability
 When adding new quantities to the background table, space must be reserved for the columns with the additional data. This can easily go forgotten. To implement a little safeguard against this developer-error, we changed `strcpy` to `strncpy` in the `output_print_data()` function in `output.c`:
