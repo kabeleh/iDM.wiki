@@ -113,11 +113,11 @@ If all coupling factors are set to zero, the coupling function returns $0$ right
 
 If the DM mass depends on the scalar field, there is an additional coupling term depending on the derivative of the DM density with respect to the scalar field, $\rho\prime$. For our distance conjecture–inspired DM mass function
 ```math
-m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right],
+m\left(\phi\right)=\frac{m_0}{2}\left[1-\tanh\left(\mathfrak{c}\phi\right)\right],
 ```
 the derivative is given by
 ```math
-m\prime=\frac{-2m_0\mathfrak{c}}{1+\cosh\left(2\mathfrak{c}\phi\right)}.
+m\prime=\frac{-m_0\mathfrak{c}}{1+\cosh\left(2\mathfrak{c}\phi\right)}.
 ```
 Since $m$ is not part of the CLASS code, we express the derivative in terms of the DM density by using $\rho=mn$ with $n$ the number density that will cancel out, and expressing $\rho\prime$ as 
 ```math
