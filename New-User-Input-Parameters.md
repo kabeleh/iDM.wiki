@@ -1,4 +1,4 @@
-To assess the model using `MontePython`, the free variables need to be accessible through the python wrapper, i.e. additional input parameters are necessary. I created the following additional parameters in `input.c` to be set by the user in the `*.ini`-file respectively by `MontePython` through the python wrapper:
+To assess the model using `Cobaya`, the free variables need to be accessible through the python wrapper, i.e. additional input parameters are necessary. I created the following additional parameters in `input.c` to be set by the user in the `*.ini`-file respectively by `MontePython` through the python wrapper:
 ```C
 int model_cdm; // CDM model (0:standard, 1: Hubbleian, 2: interacting)
 double cdm_c;  // constant in the hyperbolic DM model
