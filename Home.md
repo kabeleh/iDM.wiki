@@ -9,7 +9,7 @@ We derive all equations in an abstract form in the `Mathematica` notebook `xPert
 We considered three different models of dark matter:
 1. Standard Cold Dark Matter with $m$ constant
 2. [Hubbelian Dark Matter](https://github.com/kabeleh/iDM/wiki/Hubbleian-Dark-Matter), where $m=\sqrt{3}Hm_{0}$ with $H$ the Hubble parameter.
-3. [Interacting Dark Matter](https://github.com/kabeleh/iDM/wiki/Interacting-Dark-Matter), with $m\left(\phi\right)=m_0\left(1-\tanh\left(c\phi\right)\right)$, with $\phi$ the scalar dark energy field.
+3. [Interacting Dark Matter](https://github.com/kabeleh/iDM/wiki/Interacting-Dark-Matter), with $m\left(\phi\right)=\frac{m_0}{2}\left(1-\tanh\left(c\phi\right)\right)$, with $\phi$ the scalar dark energy field.
 
 In addition, we consider a [generalised coupling](https://github.com/kabeleh/iDM/wiki/Coupling) between dark matter and dark energy of the form
 ```math
