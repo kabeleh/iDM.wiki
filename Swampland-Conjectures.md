@@ -11,7 +11,7 @@ We added various new variables:
 * a parameter to track the scalar weak gravity conjecture $`\frac{1}{M_\textnormal{P}^2}\left(\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\right)^2\leq2\left(\frac{\mathrm{d}^3V}{\mathrm{d}\phi^3}\right)^2-\frac{\mathrm{d}^2V}{\mathrm{d}\phi^2}\frac{\mathrm{d}^4V}{\mathrm{d}\phi^4}`$
 * a parameter to track the strong scalar weak gravity conjecture $`M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\right)\right)-1/\cosh\left(c\phi\right)^2\right)\geq1`$
 * a parameter to track the strong scalar Festina Lente bound $`\frac{M_\textnormal{P}^2}{4}\left(\frac{3\left(V^\prime\right)^2}{V^2}-\frac{2V^{\prime\prime}}{V}\right)\geq1`$
-* a lower bound on the dark matter mass $m_0$ by the anti–de Sitter conjecture with and without scale separation $`m=m_0\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$
+* a lower bound on the dark matter mass $m_0$ by the anti–de Sitter conjecture with and without scale separation $`m=\frac{m_0}{2}\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$
 
 that are implemented as follows:
 
@@ -178,9 +178,9 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
     double sswgc_running_min = 1.e100;
 
     /* ---- Anti-de Sitter Distance Conjecture (AdSDC) accumulators ---- */
-    /** Running maximum of (1-tanh(c*phi))/|V|^{1/2}  (AdSDC with exponent 1/2) */
+    /** Running maximum of (1-tanh(c*phi))/|V|^{1/2}/2  (AdSDC with exponent 1/2) */
     double AdSDC2_running_max = 0.0;
-    /** Running maximum of (1-tanh(c*phi))/|V|^{1/4}  (AdSDC with exponent 1/4) */
+    /** Running maximum of (1-tanh(c*phi))/|V|^{1/4}/2  (AdSDC with exponent 1/4) */
     double AdSDC4_running_max = 0.0;
 
     if (has_scalar_field)
@@ -231,8 +231,8 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
         double abs_V_seed = fabs(V_seed);
         double sqrt_abs_V_seed = sqrt(abs_V_seed);
         double one_minus_tanh_seed = 1.0 - tanh_seed;
-        AdSDC2_running_max = one_minus_tanh_seed / sqrt_abs_V_seed;
-        AdSDC4_running_max = one_minus_tanh_seed / sqrt(sqrt_abs_V_seed);
+        AdSDC2_running_max = one_minus_tanh_seed / sqrt_abs_V_seed / 2.0;
+        AdSDC4_running_max = one_minus_tanh_seed / sqrt(sqrt_abs_V_seed) / 2.0;
       }
     }
 
@@ -302,20 +302,20 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
   }
 ```
 ## The Anti–de Sitter Conjecture
-$`m=m_0\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$ can give a lower mass bound on the unknown dark matter mass $m_0$. `CLASS` does not use an absolute mass scale for DM at any point, yet, with this routine we could at least obtain a lower bound on DM mass compatible with this model and observational data.
+$`m=\frac{m_0}{2}\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$ can give a lower mass bound on the unknown dark matter mass $m_0$. `CLASS` does not use an absolute mass scale for DM at any point, yet, with this routine we could at least obtain a lower bound on DM mass compatible with this model and observational data.
 ```C
          double abs_V = fabs(V);
           double sqrt_abs_V = sqrt(abs_V);
           /** 1 - tanh(c*phi): measure of distance from the AdS boundary */
           double one_minus_tanh = 1.0 - tanh_c_phi;
 
-          /** AdSDC boundary with exponent 1/2: (1-tanh(c*phi)) / |V|^{1/2} */
-          double AdSDC2_expr = one_minus_tanh / sqrt_abs_V;
+          /** AdSDC boundary with exponent 1/2: (1-tanh(c*phi)) / |V|^{1/2} / 2 */
+          double AdSDC2_expr = one_minus_tanh / sqrt_abs_V / 2.0;
           if (AdSDC2_expr > AdSDC2_running_max)
             AdSDC2_running_max = AdSDC2_expr;
 
-          /** AdSDC boundary with exponent 1/4: (1-tanh(c*phi)) / |V|^{1/4} */
-          double AdSDC4_expr = one_minus_tanh / sqrt(sqrt_abs_V);
+          /** AdSDC boundary with exponent 1/4: (1-tanh(c*phi)) / |V|^{1/4} / 2 */
+          double AdSDC4_expr = one_minus_tanh / sqrt(sqrt_abs_V) / 2.0;
           if (AdSDC4_expr > AdSDC4_running_max)
             AdSDC4_running_max = AdSDC4_expr;
 ```
