@@ -12,7 +12,7 @@ int scf_potential // type of scalar field potential
 
 `cdm_c` corresponds to the constant $\mathfrak{c}$ in the expression
 ```math
-m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
+m\left(\phi\right)=\frac{m_0}{2}\left[1-\tanh\left(\mathfrak{c}\phi\right)\right].
 ```
 # Scalar Field
 `scf_potential` indicates which scalar field potential is to be used. The options are
