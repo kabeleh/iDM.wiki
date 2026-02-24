@@ -3,11 +3,11 @@ The general equations of motion are derived in an abstract, metric- and gauge-in
 # Dark Matter Mass
 The interacting DM model has a DM mass given by
 ```math
-m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]
+m\left(\phi\right)=m_0\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]/2
 ```
 and is implemented in `background.c` as
 ```C
-pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
+pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * pow(pba->H0, 2) / pow(a, 3) * (1 - tanh(pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]))/2;
 ```
 
 
