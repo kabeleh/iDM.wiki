@@ -200,3 +200,17 @@ This is implemented in `evolver_ndf15.c` as
       15 * neqp * sizeof(double) + neqp * sizeof(double *) + (7 * neq + 1) * sizeof(double) + neqp * sizeof(int);
   int status;
 ```
+
+## Buffer overflow prevention
+There was a tiny chance that line 50 in `input.h`
+```C
+    if (flag_temp == _TRUE_)
+    {
+      strcpy(destination, string_temp);
+    }
+```
+might cause a buffer overflow, as the string could be 1024 bit long, yet the buffer reserved for it was set to store 1000 bit. It's very unlikely to encounter this, but no downside in preventing it:
+```C
+#define _BASEPATHSIZE_ 1024 /**< allowed size of the base path */
+```
+in `common.h`, instead of `_BASEPATHSIZE_ 1000`.
