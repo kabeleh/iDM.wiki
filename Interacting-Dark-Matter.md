@@ -16,6 +16,10 @@ In `C`, the double $\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]$ underflow
 ```
 Unfortunately, this is a bit slower to compute, as it involves an exponential function and a fraction thereof, yet we trade speed for stability and reliability here.
 
+## DM Normalisation
+The dark matter mass $m0$ does not occur in `CLASS`, only the dark matter energy density `\rho`. We must make sure that $\rho_{DM}(a=1) = \Omega_{0,DM} * H_0^2$, as otherwise, $\Omega_{0,DM}$ changes its meaning: instead of being the relative dark matter energy density today, it would be the relative dark matter energy density today multiplied by a factor $\frac{1-\tanh(\mathfrak{c}\phi_0)}{2}$.
+Unfortunately, we do not know à priori which value $\phi_0$ will have. Therefore, we implemented a shooting method to obtain this value:
+
 
 # Klein–Gordon Equation
 ## Background Order
