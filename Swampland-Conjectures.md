@@ -385,6 +385,7 @@ $M^2m^2\partial_\phi^2\left(1/m^2\right)=2c^2\left(4\left(1+\tanh\left(c\phi\rig
           if (sswgc_expr < sswgc_running_min)
             sswgc_running_min = sswgc_expr;
 ```
+This bound assumes $m^2=V^{\prime\prime}$ [Dudas et al.](https://arxiv.org/abs/2305.11636).
 
 ## The Strong Scalar Festina Lente Bound
 Combining the Festina Lente bound with the strong scalar weak gravity conjecture leads to a constraint on the DE potential that is even more demanding than the de Sitter conjecture: $`\frac{M_\textnormal{P}^2}{4}\left(\frac{3\left(V^\prime\right)^2}{V^2}-\frac{2V^{\prime\prime}}{V}\right)\geq1`$
