@@ -31,7 +31,7 @@ A potential can have true large-field or small-field attractor solutions, as wel
 * 3: true small-field attractor
 * 4: approximate small-field attractor
 
-If, for example, the MCMC reveals that the 'best-fit' value for `attractor_regime_scf` is 1.4, we'd know that the large-field attractor is dominant, yet the conditions for the true large-field attractor are not always met. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
+If, for example, the MCMC reveals that the 'best-fit' value for `attractor_regime_scf` is 2, we'd know that the large-field attractor is preferred, though the conditions for the true large-field attractor solution are not met, yet the initial conditions approximating an exponential attractor solution work well. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
 
 ## Setup
 We first retrieve the potential parameters from the user input and set the background to be radiation dominated.
