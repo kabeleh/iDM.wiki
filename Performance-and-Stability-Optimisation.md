@@ -176,3 +176,27 @@ We did the same for the `class_store_columntitle()` function from `common.h`:
     }                                                                                      \
   }
 ```
+
+## Fixed misaligned buffer layout
+`evolver_ndf15` allocates a single contiguous buffer and carves it into sub-arrays for doubles, an int array (`interpidx`), a double-pointer array (`dif`), and a second double region for backward differences. The original layout placed the int array (`neqp × sizeof(int)`) between the double arrays and the double-pointer array:
+```
+[15×neqp doubles] [neqp ints] [neqp double*] [(7×neq+1) doubles]
+```
+
+When `neqp` is odd, `neqp × 4 bytes` leaves the subsequent `double*` and `double` regions at a 4-byte boundary rather than the 8-byte alignment required for these types. This constitutes undefined behaviour in `C11` and is flagged at runtime by the `-fsanitize=undefined` CCFLAG / LDFLAG as dozens of misaligned load/store errors during thermodynamics integration.
+
+The solution is to move the `int` array to the end of the buffer, after all `double` and `double*` regions:
+```
+[15×neqp doubles] [neqp double*] [(7×neq+1) doubles] [neqp ints]
+```
+Since `malloc` returns memory aligned to at least 8 bytes, and all regions before the `int` array are multiples of 8 bytes in size, every `double` and `double*` access is now aligned after the fix. The `int` array at the tail has no alignment requirement beyond 4 bytes, so placing it last is always safe.
+This is implemented in `evolver_ndf15.c` as
+```C
+  void *buffer;
+  struct jacobian jac;
+  struct numjac_workspace nj_ws;
+  int neqp = neq + 1;
+  int buffer_size =
+      15 * neqp * sizeof(double) + neqp * sizeof(double *) + (7 * neq + 1) * sizeof(double) + neqp * sizeof(int);
+  int status;
+```
