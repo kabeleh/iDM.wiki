@@ -17,8 +17,163 @@ In `C`, the double $\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]$ underflow
 Unfortunately, this is a bit slower to compute, as it involves an exponential function and a fraction thereof, yet we trade speed for stability and reliability here.
 
 ## DM Normalisation
-The dark matter mass $m0$ does not occur in `CLASS`, only the dark matter energy density `\rho`. We must make sure that $\rho_{DM}(a=1) = \Omega_{0,DM} * H_0^2$, as otherwise, $\Omega_{0,DM}$ changes its meaning: instead of being the relative dark matter energy density today, it would be the relative dark matter energy density today multiplied by a factor $\frac{1-\tanh(\mathfrak{c}\phi_0)}{2}$.
-Unfortunately, we do not know à priori which value $\phi_0$ will have. Therefore, we implemented a shooting method to obtain this value:
+The dark matter mass $m0$ does not occur in `CLASS`, only the dark matter energy density $\rho_{DM}$. We must make sure that $\rho_{DM}(a=1) = \Omega_{0,DM} * H_0^2$, as otherwise, $\Omega_{0,DM}$ changes its meaning: instead of being the relative dark matter energy density today, it would be the relative dark matter energy density today multiplied by a factor $\frac{1-\tanh(\mathfrak{c}\phi_0)}{2}$.
+Unfortunately, we do not know à priori which value $\phi_0$ will have. The value it reaches depends on the cosmic evolution, i.e. the dynamics. And the dynamics depend on the overall factor of DM normalisation. Therefore, we implemented a shooting method to obtain this value:
+```C
+{
+    int need_cdm_renorm = (pba->model_cdm == 2 && pba->cdm_c != 0.0);
+    double *pvecback_integration_saved = NULL;
+    int cdm_renorm_max_iter = 50;
+    double cdm_renorm_tol = 1.e-5;
+
+    /* Secant method state: store previous (f, R=G(f)-f) pair */
+    double secant_f_prev = 0.0, secant_R_prev = 0.0;
+
+    /* When cdm_c == 0, f(phi) = (1-tanh(0))/2 = 0.5 for all phi,
+       so f(phi_0) = 0.5 is known analytically — no iteration needed. */
+    if (pba->model_cdm == 2 && pba->cdm_c == 0.0)
+    {
+      pba->cdm_f_phi0 = 0.5;
+      pba->cdm_f_phi0_inv = 2.0;
+    }
+
+    /* Save ICs for reset across convergence iterations */
+    if (need_cdm_renorm)
+    {
+      class_alloc(pvecback_integration_saved, pba->bi_size * sizeof(double),
+                  pba->error_message);
+      memcpy(pvecback_integration_saved, pvecback_integration,
+             pba->bi_size * sizeof(double));
+    }
+
+    /** - perform the integration (possibly multiple times for CDM renorm) */
+    for (int cdm_iter = 0;; cdm_iter++)
+    {
+
+      /* Reset ICs for iterations > 0 */
+      if (cdm_iter > 0)
+        memcpy(pvecback_integration, pvecback_integration_saved,
+               pba->bi_size * sizeof(double));
+
+      /* KBL: Reset derivative evaluation counter for stiffness detection */
+      bpaw.derivs_call_count = 0;
+
+      class_call_except(generic_evolver(background_derivs,
+                                        loga_ini,
+                                        loga_final,
+                                        pvecback_integration,
+                                        used_in_output,
+                                        pba->bi_size,
+                                        &bpaw,
+                                        ppr->tol_background_integration,
+                                        ppr->smallest_allowed_variation,
+                                        background_timescale, //'evaluate_timescale', required by evolver_rk but not by ndf15
+                                        ppr->background_integration_stepsize,
+                                        pba->loga_table,
+                                        pba->bt_size,
+                                        background_sources,
+                                        NULL, //'print_variables' in evolver_rk could be set, but, not required
+                                        pba->error_message),
+                        pba->error_message,
+                        pba->error_message,
+                        free(pvecback);
+                        free(pvecback_integration); free(used_in_output); free(pvecback_integration_saved));
+
+      /* Convergence check for CDM renormalization */
+      if (!need_cdm_renorm)
+        break; /* no renormalization: single pass */
+
+      {
+        double phi_0 = pba->background_table[(pba->bt_size - 1) * pba->bg_size + pba->index_bg_phi_scf];
+
+        /* f(phi_0) = 1/(1+exp(2*c*phi_0)) == (1-tanh(c*phi_0))/2
+         * (identity verified in Mathematica).
+         * Using the exp form because (1-tanh)/2 underflows to 0 for c*phi_0 > 19
+         * in double precision, while 1/(1+exp) is accurate for c*phi_0 up to ~354. */
+        double exp_2c_phi0 = exp(2.0 * pba->cdm_c * phi_0);
+        double f_new = 1.0 / (1.0 + exp_2c_phi0); /* = G(f_cur) */
+        double f_cur = pba->cdm_f_phi0;
+        double R_cur = f_new - f_cur; /* residual R(f_cur) = G(f_cur) - f_cur */
+
+        class_test(f_new <= 0.0 || !isfinite(f_new), pba->error_message,
+                   "CDM renormalization: f(phi_0) = %e non-positive or non-finite (phi_0=%e, c=%e)",
+                   f_new, phi_0, pba->cdm_c);
+
+        double rel_change = fabs(R_cur / f_cur);
+
+        if (pba->background_verbose > 2)
+          printf("  CDM renorm iter %d: f_cur=%.10e, G(f)=%.10e, R=%.4e, rel=%.4e, phi_0=%.6e\n",
+                 cdm_iter + 1, f_cur, f_new, R_cur, rel_change, phi_0);
+
+        if (rel_change < cdm_renorm_tol)
+        {
+          pba->cdm_f_phi0 = f_new;
+          pba->cdm_f_phi0_inv = 1.0 + exp_2c_phi0; /* = 1/f(phi_0), for the hot path */
+          if (pba->background_verbose > 1)
+            printf(" -> CDM renorm converged: %d iter, f=%.10e, phi_0=%.6e\n",
+                   cdm_iter + 1, f_new, phi_0);
+          break;
+        }
+
+        class_test(cdm_iter >= cdm_renorm_max_iter, pba->error_message,
+                   "CDM renormalization failed to converge after %d iterations (rel_change=%e, f_new=%e, f_old=%e)",
+                   cdm_renorm_max_iter, rel_change, f_new, pba->cdm_f_phi0);
+
+        /* Update strategy:
+         * iter 0: full step f1 = G(f0), to seed the secant method
+         * iter 1: full step f2 = G(f1), giving two (f, R) pairs
+         * iter >= 2: secant method on R(f) = G(f) - f = 0
+         *   f_{n+1} = f_n - R_n * (f_n - f_{n-1}) / (R_n - R_{n-1})
+         * Safeguard: reject if f_{n+1} <= 0, > 1, or non-finite;
+         * fall back to midpoint (f_cur + f_new) / 2 in that case. */
+        {
+          double f_next;
+
+          if (cdm_iter >= 2)
+          {
+            /* Secant step */
+            double dR = R_cur - secant_R_prev;
+            double df = f_cur - secant_f_prev;
+            if (fabs(dR) > 1e-30 * fabs(R_cur))
+            {
+              f_next = f_cur - R_cur * df / dR;
+              /* Safeguard: must be physical */
+              if (f_next <= 0.0 || f_next > 1.0 || !isfinite(f_next))
+              {
+                f_next = 0.5 * (f_cur + f_new); /* fallback: midpoint */
+                if (pba->background_verbose > 2)
+                  printf("  Secant safeguard: f_next=%.10e (midpoint)\n", f_next);
+              }
+              else if (pba->background_verbose > 2)
+              {
+                printf("  Secant step: f_next=%.10e\n", f_next);
+              }
+            }
+            else
+            {
+              f_next = f_new; /* degenerate dR: full step */
+            }
+          }
+          else
+          {
+            /* iter 0 or 1: full step to seed secant */
+            f_next = f_new;
+          }
+
+          /* Store current (f, R) as "previous" for next secant step */
+          secant_f_prev = f_cur;
+          secant_R_prev = R_cur;
+
+          pba->cdm_f_phi0 = f_next;
+          pba->cdm_f_phi0_inv = 1.0 / f_next;
+        }
+      }
+    }
+
+    if (pvecback_integration_saved != NULL)
+      free(pvecback_integration_saved);
+  }
+```
 
 
 # Klein–Gordon Equation
