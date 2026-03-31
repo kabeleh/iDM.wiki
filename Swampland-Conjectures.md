@@ -307,21 +307,24 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
 ## The Anti–de Sitter Conjecture
 $`m=\frac{m_0}{2}\left[1-\tanh\left(\mathfrak{c}\left(\phi-\phi_0\right)\right)\right]\lesssim\left|V\right|^{\mathfrak{d}} M_\textnormal{P}^{1-2\mathfrak{d}}`$ can give a lower mass bound on the unknown dark matter mass $m_0$. `CLASS` does not use an absolute mass scale for DM at any point, yet, with this routine we could at least obtain a lower bound on DM mass compatible with this model and observational data.
 ```C
-         double abs_V = fabs(V);
+          double abs_V = fabs(V);
           double sqrt_abs_V = sqrt(abs_V);
-          /** 1 - tanh(c*phi): measure of distance from the AdS boundary */
-          double one_minus_tanh = 1.0 - tanh_c_phi;
+          /* f_cdm(phi) = 1/(1+exp(2*c*phi)) == (1-tanh(c*phi))/2
+           * (identity verified in Mathematica).
+           * Using the exp form to avoid catastrophic cancellation for large c*phi. */
+          double f_cdm = 1.0 / (1.0 + exp(2.0 * c_times_phi));
 
-          /** AdSDC boundary with exponent 1/2: (1-tanh(c*phi)) / |V|^{1/2} / 2 */
-          double AdSDC2_expr = one_minus_tanh / sqrt_abs_V / 2.0;
+          /** AdSDC boundary with exponent 1/2: f_cdm(phi) / |V|^{1/2} */
+          double AdSDC2_expr = f_cdm / sqrt_abs_V;
           if (AdSDC2_expr > AdSDC2_running_max)
             AdSDC2_running_max = AdSDC2_expr;
 
-          /** AdSDC boundary with exponent 1/4: (1-tanh(c*phi)) / |V|^{1/4} / 2 */
-          double AdSDC4_expr = one_minus_tanh / sqrt(sqrt_abs_V) / 2.0;
+          /** AdSDC boundary with exponent 1/4: f_cdm(phi) / |V|^{1/4} */
+          double AdSDC4_expr = f_cdm / sqrt(sqrt_abs_V);
           if (AdSDC4_expr > AdSDC4_running_max)
             AdSDC4_running_max = AdSDC4_expr;
 ```
+This yields then an upper bound for $1/m_0$, i.e. the inverse is a lower bound on the dark matter mass $m_0$.
 
 ## The de Sitter Conjecture
 The de Sitter conjecture puts constraints on the scalar field dynamics by requesting that either $\left|\nabla V\right|/V\geq s_1$ or $\min\left(\Delta V\right)/V\leq -s_2$ at every point during the cosmic evolution. That means that one of the two conditions can be violated, yet not both of them at the same time. Therefore, we track the minimal value of $s_1$ and also store the value of $s_2$ at that point, as well as the maximal value of $s_2$ and the value of $s_1$ at the point $s_2$ reaches its maximum.
