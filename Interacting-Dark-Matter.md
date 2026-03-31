@@ -10,7 +10,11 @@ and is implemented in `background.c` as
 pvecback[pba->index_bg_rho_cdm] = pba->Omega0_cdm * H0_sq / a3 * pba->cdm_f_phi0_inv / (1.0 + exp(2.0 * pba->cdm_c * pvecback_B[pba->index_bi_phi_scf]));
 ```
 ## Underflow Prevention
-In `C`, the double $\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]$ underflows for $\mathfrak{c}\phi\gtrsim18$. On the one hand, the swampland conjectures predict $\mathfrak{c}\sim\order{1}$ and $\Delta\phi\lesssim10$, yet they make no statement about the absolute value of $\phi$. To avoid this purely numerical and not physical issue of underflow error, we use the identity  $1/(1+\exp(2\mathfrak{c}\phi)) == (1-\tanh(\mathfrak{c}\phi))/2$. Unfortunately, this is a bit slower to compute, as it involves an exponential function and a fraction thereof, yet we trade speed for stability and reliability here.
+In `C`, the double $\left[1-\tanh\left(\mathfrak{c}\phi\right)\right]$ underflows for $\mathfrak{c}\phi\gtrsim18$. On the one hand, the swampland conjectures predict $\mathfrak{c}\sim\mathcal{O}\left(1\right)$ and $\Delta\phi\lesssim10$, yet they make no statement about the absolute value of $\phi$. To avoid this purely numerical and not physical issue of underflow error, we use the identity
+```math
+\frac{1}{1+\exp(2\mathfrak{c}\phi)} = \frac{1-\tanh(\mathfrak{c}\phi)}{2}.
+```
+Unfortunately, this is a bit slower to compute, as it involves an exponential function and a fraction thereof, yet we trade speed for stability and reliability here.
 
 
 # Klein–Gordon Equation
