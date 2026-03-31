@@ -224,15 +224,18 @@ The swampland constraints hold at all times. Therefore, we check for the minimum
       if (is_interacting_dm)
       {
         double c_times_phi_seed = dm_coupling_c * phi_seed;
-        double tanh_seed = tanh(c_times_phi_seed);
-        double cosh_seed = cosh(c_times_phi_seed);
+        double tanh_c_phi_seed = tanh(c_times_phi_seed);
+        double cosh_c_phi_seed = cosh(c_times_phi_seed);
         /** SSWGC expression: 2*c^2 * [4*(1+tanh(c*phi)) - sech^2(c*phi)] */
-        sswgc_running_min = 2.0 * dm_coupling_c * dm_coupling_c * (4.0 * (1.0 + tanh_seed) - 1.0 / (cosh_seed * cosh_seed));
+        sswgc_running_min = 2.0 * dm_coupling_c * dm_coupling_c * (4.0 * (1.0 + tanh_c_phi_seed) - 1.0 / (cosh_c_phi_seed * cosh_c_phi_seed));
         double abs_V_seed = fabs(V_seed);
         double sqrt_abs_V_seed = sqrt(abs_V_seed);
-        double one_minus_tanh_seed = 1.0 - tanh_seed;
-        AdSDC2_running_max = one_minus_tanh_seed / sqrt_abs_V_seed / 2.0;
-        AdSDC4_running_max = one_minus_tanh_seed / sqrt(sqrt_abs_V_seed) / 2.0;
+        /* f_cdm(phi) = 1/(1+exp(2*c*phi)) == (1-tanh(c*phi))/2
+         * (identity verified in Mathematica).
+         * Using the exp form to avoid catastrophic cancellation for large c*phi. */
+        double f_cdm_seed = 1.0 / (1.0 + exp(2.0 * c_times_phi_seed));
+        AdSDC2_running_max = f_cdm_seed / sqrt_abs_V_seed;
+        AdSDC4_running_max = f_cdm_seed / sqrt(sqrt_abs_V_seed);
       }
     }
 
