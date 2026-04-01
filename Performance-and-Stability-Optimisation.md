@@ -243,6 +243,6 @@ During the MCMC, I observed segfaults on certain parameter combinations, sometim
 
 2. The evolvers are wrapped in such a way that other functions calling the evolver don't see a difference: the outer layer kept its name and returns the same numerical values and error messages, but the actual evolution is done in the inner layer. If the inner layer fails, the outer layer frees the allocated memory and passes the error messages.
 
-3. Tables are NULL-initialised: if anything happens that triggered the freeing of a table before the table was actually initialised, this assures that it's defined behaviour.
+3. Tables are `NULL`-initialised: if anything happens that triggered the freeing of a table before the table was actually initialised, this assures that it's defined behaviour.
 
 The implementation of this required many changes that best viewed in the `diff` of [commit dcbc1ca](https://github.com/kabeleh/iDM/commit/dcbc1cab8adee222bb9526fb2216811a2d0b6991).
