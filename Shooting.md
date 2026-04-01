@@ -216,6 +216,14 @@ case Omega_scf:
       }
       break;
 ```
+If the initial guess is far away from the true value, overshooting can cause `CLASS` to crash. Algebraically, a value is then reached that is not only numerically unstable but also unphysical. To avoid this situation, we cap the maximum step size in `input_find_root()` to 1 decade, i.e. a factor of 10:
+```C
+  {
+    double max_dx = MAX(fabs(x1), 1.0);
+    if (fabs(dx) > max_dx)
+      dx = copysign(max_dx, dx);
+  }
+```
 
 Since the rest of `CLASS` does not know about the log-shooting, the value is transformed back into the physical value in `input_try_unknown_parameters()`:
 ```C
