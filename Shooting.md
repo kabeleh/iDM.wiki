@@ -1,9 +1,9 @@
 To fill the energy budget constraints, a shooting method is applied that fills the energy budget with dark energy. All implemented dark energy potentials have an overall scaling factor $c_1$. To tell `CLASS` to use this factor for shooting, the input parameter `scf_tuning_index = 0` is to be passed (which is also the default value, in case nothing is passed). $c_1$ is the varied by the shooting algorithm within `CLASS`. Therefore, it is not a free parameter that needs to be estimated through the MCMC. What is passed by the user as the value of $c_1$ is only used as the initial guess for this variable. The shooting itself is not able to cover several orders of magnitude, if we have no idea about the value of $c_1$. We implemented two separate approaches to deal with this issue.
 
 ## Analytical Guess
-$\Omega_\phi$ is chosen to fill the energy budget, i.e. we need the corresponding $\rho_\phi$. The distance conjecture informs us that $\Delta\phi\lesssim 10$, i.e. we can assume $\rho_\phi\approxV(\phi)/3$ as a slow-roll approximation. This means our target potential is $V\approx3\Omega_\phi H_0^2\approx10^{-7}$. From this, we can deduce an initial guess for $c_1$:
+$\Omega_\phi$ is chosen to fill the energy budget, i.e. we need the corresponding $\rho_\phi$. The distance conjecture informs us that $\Delta\phi\lesssim 10$, i.e. we can assume $\rho_\phi\approx V(\phi)/3$ as a slow-roll approximation. This means our target potential is $V\approx3\Omega_\phi H_0^2\approx10^{-7}$. From this, we can deduce an initial guess for $c_1$:
 ```math
-c_1\approx \left(\frac{V}{g\left(\phi_{ini}\right)\right)^{\frac{1}{p}}
+c_1\approx \left(\frac{V}{g\left(\phi_{ini}\right)}\right)^{\frac{1}{p}}
 ```
 for a potential of the form $V=c_1^pg\left(\phi\right)$.
 Initial tests showed that using this approximation reduced the number of shooting steps by 25% on average, across the different potentials.
