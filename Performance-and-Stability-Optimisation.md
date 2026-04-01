@@ -12,7 +12,7 @@ double H0_sq = pba->H0 * pba->H0;
 ```
 and substituted those in the code. Besides this general substitutions, we have many function- or loop-specific substitutions to accelerate the computation, e.g. by writing for-loops in a way that should make it easy for the compiler to unroll the loop and vectorise the computation, using modern CPU instructions sets, or by first gathering parameter values and caching powers of those values that are repeatedly used. We mention such implementations in the code and the corresponding Wiki sections. An extensive example of the former is the [scalar field potential](https://github.com/kabeleh/iDM/wiki/Scalar-Field-Potential). An example of the latter is the [scalar field coupling to dark matter](https://github.com/kabeleh/iDM/wiki/Coupling).
 
-## Compile flags
+## Compile Flags
 Besides the `CLASS` default compile flag `-O3`, we also activated the following flags to speed up the binary:
 ```Makefile
 # your optimization flag
@@ -177,7 +177,7 @@ We did the same for the `class_store_columntitle()` function from `common.h`:
   }
 ```
 
-## Fixed misaligned buffer layout
+## Fixed Misaligned Buffer Layout
 `evolver_ndf15` allocates a single contiguous buffer and carves it into sub-arrays for doubles, an int array (`interpidx`), a double-pointer array (`dif`), and a second double region for backward differences. The original layout placed the int array (`neqp × sizeof(int)`) between the double arrays and the double-pointer array:
 ```
 [15×neqp doubles] [neqp ints] [neqp double*] [(7×neq+1) doubles]
@@ -201,7 +201,7 @@ This is implemented in `evolver_ndf15.c` as
   int status;
 ```
 
-## Buffer overflow prevention
+## Buffer Overflow Prevention
 There was a tiny chance that line 50 in `input.h`
 ```C
     if (flag_temp == _TRUE_)
@@ -215,7 +215,7 @@ might cause a buffer overflow, as the string could be 1024 bit long, yet the buf
 ```
 in `common.h`, instead of `_BASEPATHSIZE_ 1000`.
 
-## Infinite steps of ndf15 evolver
+## Infinite Steps of ndf15 Evolver
 The pNG potential sometimes causes `CLASS` to hang. Only killing the process can remedy the situation, which sometimes even kills the entire terminal. It seems that the ndf15 solver encounters a stiff system of equations and just hangs forever. Typically, 5k evolver steps are taken at the background level, and 1~3M steps at the perturbation level. I implemented `class_test`s that trigger if more than 100k steps are taken at the background (20x margin) or 60M at the evolver level (20x margin from observed perturbations maximum). This will kill truly infinite loops and (hopefully) not trigger prematurely.
 
 In `background.c` a test is run in `background_derivs()` (`#define _BACKGROUND_MAX_FEVALS_ 100000`):
@@ -235,3 +235,14 @@ In `evolver_ndf15_inner()` in `evolver_ndf15.c`, another test is run in the main
                "current h=%g. The ODE system is too stiff to solve.",
                _NDF15_MAX_STEPS_, stepstat[2], t0, tfinal, absh);
 ```
+
+## Memory Leaks
+During the MCMC, I observed segfaults on certain parameter combinations, sometimes followed by excessive use of server resources, which causes the run to be aborted. A possible source of that are memory leaks. There are three basic strategies used:
+
+1. Replace class_call with class_call_except, with the exception causing that allocated memory is freed.
+
+2. The evolvers are wrapped in such a way that other functions calling the evolver don't see a difference: the outer layer kept its name and returns the same numerical values and error messages, but the actual evolution is done in the inner layer. If the inner layer fails, the outer layer frees the allocated memory and passes the error messages.
+
+3. Tables are NULL-initialised: if anything happens that triggered the freeing of a table before the table was actually initialised, this assures that it's defined behaviour.
+
+The implementation of this required many changes that best viewed in the `diff` of [commit dcbc1ca](https://github.com/kabeleh/iDM/commit/dcbc1cab8adee222bb9526fb2216811a2d0b6991).
