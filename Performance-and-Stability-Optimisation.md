@@ -245,4 +245,4 @@ During the MCMC, I observed segfaults on certain parameter combinations, sometim
 
 3. Tables are `NULL`-initialised: if anything happens that triggered the freeing of a table before the table was actually initialised, this assures that it's defined behaviour.
 
-The implementation of this required many changes that best viewed in the `diff` of [commit dcbc1ca](https://github.com/kabeleh/iDM/commit/dcbc1cab8adee222bb9526fb2216811a2d0b6991).
+The implementation of this required many changes that best viewed in the `diff` of [commit dcbc1ca](https://github.com/kabeleh/iDM/commit/dcbc1cab8adee222bb9526fb2216811a2d0b6991) and [commit 6f62663](https://github.com/kabeleh/iDM/commit/6f6266350c87eb6fe8e1b1ca094710b7b5d02fff).
