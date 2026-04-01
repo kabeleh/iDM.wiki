@@ -214,3 +214,24 @@ might cause a buffer overflow, as the string could be 1024 bit long, yet the buf
 #define _BASEPATHSIZE_ 1024 /**< allowed size of the base path */
 ```
 in `common.h`, instead of `_BASEPATHSIZE_ 1000`.
+
+## Infinite steps of ndf15 evolver
+The pNG potential sometimes causes `CLASS` to hang. Only killing the process can remedy the situation, which sometimes even kills the entire terminal. It seems that the ndf15 solver encounters a stiff system of equations and just hangs forever. Typically, 5k evolver steps are taken at the background level, and 1~3M steps at the perturbation level. I implemented `class_test`s that trigger if more than 100k steps are taken at the background (20x margin) or 60M at the evolver level (20x margin from observed perturbations maximum). This will kill truly infinite loops and (hopefully) not trigger prematurely.
+
+In `background.c` a test is run in `background_derivs()` (`#define _BACKGROUND_MAX_FEVALS_ 100000`):
+```C
+  pbpaw->derivs_call_count++;
+  class_test(pbpaw->derivs_call_count > _BACKGROUND_MAX_FEVALS_,
+             error_message,
+             "Background integration exceeded %d derivative evaluations "
+             "(loga ~ %g). This indicates extreme stiffness, likely from "
+             "pathological scalar field parameters.",
+             _BACKGROUND_MAX_FEVALS_, loga);
+```
+In `evolver_ndf15_inner()` in `evolver_ndf15.c`, another test is run in the main loop of the evolver (`#define _NDF15_MAX_STEPS_ 60000000`):
+```C
+    class_test(stepstat[0] > _NDF15_MAX_STEPS_, error_message,
+               "ndf15: exceeded %d steps (fevals=%d) in interval [%g:%g], "
+               "current h=%g. The ODE system is too stiff to solve.",
+               _NDF15_MAX_STEPS_, stepstat[2], t0, tfinal, absh);
+```
