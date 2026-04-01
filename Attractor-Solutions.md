@@ -99,25 +99,28 @@ The potential has
 ```
 as a general attractor condition. There is no small-field attractor, since $\Gamma \to 0$ for $\phi \to 0$. However, for $c_2 > 0$, there is a large-field attractor as $\Gamma \to 1$ for $\phi \to \infty$. In the large field case, we have $\lambda = -c_2$, $\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{c_2^2(1 - 3\gamma/c_2^2)}$, and $\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}$, implemented as
 ```C
-case 3: // hyperbolic
+      case 3: // hyperbolic
         scf_lambda = -c2;
-        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
-        {
-          if (pba->background_verbose > 0)
-          {
-            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
-          }
-          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
-          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
-          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
-        }
-        else
+        /** Reject if no tracking attractor exists (lambda^2 <= 3*gamma implies Omega_scf >= 0.5. CLASS would reject it because radiation is not domiant enough.). */
+        class_test(1. <= 3. * scf_gamma / scf_lambda / scf_lambda,
+                   pba->error_message,
+                   "No tracking attractor exists for potential %d: "
+                   "|lambda| = %e < sqrt(3*gamma) = %.4f. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) or increase |lambda|.",
+                   pba->scf_potential, fabs(scf_lambda), sqrt(3. * scf_gamma));
         {
           rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
-          
+          /** The tracking fraction Omega_phi = 3*gamma/lambda^2 is an exact
+           *  (non-perturbative) solution of the full Friedmann + Klein-Gordon
+           *  system. It does not require subdominance. During RD the tracking
+           *  field has w = 1/3 and is correctly counted as radiation in
+           *  background_functions (conditional rho_r/rho_m decomposition),
+           *  so Omega_r ~ 1 at a_ini regardless of the tracking fraction.
+           *  The only physical constraint is lambda^2 > 3*gamma (attractor
+           *  existence), already checked above. */
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * scf_gamma);          
 ```
-The if-clause is evaluated first to avoid `NaN` from a complex root.
+The `class_test` is performed to avoid `NaN` from a complex root.
 
 Solving $2c_1(1 - \tanh(c_2\phi)) = \rho_{\text{tracking}}(1 - \omega)$ for the initial value yields
 ```math
@@ -253,20 +256,28 @@ we find
 $$\phi_{\text{ini}} = \frac{1}{c_2}\log\left(\frac{-2(c_1 c_2^2 - 3c_1\gamma)}{3\gamma\rho_{\text{tracking}}(\omega - 1)}\right)$$,
 provided the argument is positive. If not, we use the small-field attractor solution 
 $$\phi_{\text{ini}} = \frac{2c_1 c_2^2 - 6c_1\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2^3 - 6c_1 c_2 \gamma}$$.
+
+As we explained above, $c_1$ cannot be used for shooting together with the attractor solution, as $\phi_\text{ini}$ depends on $c_1$ in such a way that it cancels in $\Omega_\phi$. We implemented a corresponding `class_test` that stops the computation if $c_1$ is used for shooting and the attractor solution is requested. The second `class_test` avoids complex roots.
 ```C
       case 6: // exponential
+        /* KBL: For V = c1*exp(-c2*phi), every attractor IC branch computes
+           phi = log(f(params)/c1)/(-c2), so V(phi_ini) = f(params) is
+           independent of c1.  Shooting on c1 therefore sees a flat target
+           function (dOmega_scf/dc1 = 0) and cannot converge. */
+        class_test(pba->scf_tuning_index == 0,
+                   pba->error_message,
+                   "Exponential potential (case 6) with attractor_ic_scf = yes: "
+                   "attractor ICs cancel c1 from V(phi_ini), so shooting on c1 "
+                   "(scf_tuning_index = 0) cannot converge. "
+                   "Either set attractor_ic_scf = no, or shoot on a different "
+                   "parameter (scf_tuning_index != 0).");
         scf_lambda = -c2;
-        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
-        {
-          if (pba->background_verbose > 0)
-          {
-            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
-          }
-          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
-          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
-          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
-        }
-        else
+        class_test(1. <= 3. * scf_gamma / scf_lambda / scf_lambda,
+                   pba->error_message,
+                   "No tracking attractor exists for potential %d: "
+                   "|lambda| = %e < sqrt(3*gamma) = %.4f. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) or increase |lambda|.",
+                   pba->scf_potential, fabs(scf_lambda), sqrt(3. * scf_gamma));
         {
           rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
           pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
