@@ -339,20 +339,26 @@ case 7: // SqE
 ```math
 V=c_1\left(\phi^2 + c_2\right)\exp\left(-c_3\phi\right)
 ```
-If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density, and we use the user provided initial field values instead of a tracking solution.
+If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density.
 ```C
-if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
-        {
-          if (pba->background_verbose > 0)
-          {
-            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
-          }
-          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
-          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
-          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
-        }
+        class_test(1. <= 3. * scf_gamma / scf_lambda / scf_lambda,
+                   pba->error_message,
+                   "No tracking attractor exists for potential %d: "
+                   "|lambda| = %e < sqrt(3*gamma) = %.4f. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) or increase |lambda|.",
+                   pba->scf_potential, fabs(scf_lambda), sqrt(3. * scf_gamma));
 ```
-Otherwise, there are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$. While for the cosmological interesting large-field case no analytic closed-form solution could be derived and we approximate it by the dominant exponential term, a small-field solution was obtained and implemented, which differs from the simple exponential. In the small-field case 'emergency', we use $\phi_{\text{ini}} = \frac{2c_1 c_2 c_3^2 - 6c_1 c_2\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2 c_3^3 - 6c_1 c_2 c_3 \gamma}$ to avoid `NaN`.
+Furthermore, as we approximate the large-field attractor by the exponential potential attractor, $\Omega_\phi$ is independent of $c_1$ if the attractor solution is used, i.e. $c_1$ cannot be used for shooting in this case.
+```C
+        class_test(pba->scf_tuning_index == 0,
+                   pba->error_message,
+                   "Bean potential (case 8) with attractor_ic_scf = yes: "
+                   "attractor ICs make Omega_scf(today) independent of c1 "
+                   "(tracking trajectory depends only on c2, c3, c4). "
+                   "Shooting on c1 (scf_tuning_index = 0) cannot converge. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) instead.");
+```
+There are small- and large-field attractors, as $\Gamma_{\phi\rightarrow0}=\frac{2 c1 + c1 c2 c3^2}{c1 c2 c3^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$. However, no analytic closed-form solution could be derived for the cosmological interesting large-field case, and we therefore approximate it by the dominant exponential term. Nevertheless, a small-field solution was obtained and implemented, which differs from the simple exponential. In the small-field case 'emergency', we use $\phi_{\text{ini}} = \frac{2c_1 c_2 c_3^2 - 6c_1 c_2\gamma - 3\gamma\rho_{\text{tracking}} + 3\gamma\rho_{\text{tracking}}\omega}{2c_1 c_2 c_3^3 - 6c_1 c_2 c_3 \gamma}$ to avoid `NaN`.
 ```C
           rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
           pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
@@ -397,22 +403,28 @@ Otherwise, there are small- and large-field attractors, as $\Gamma_{\phi\rightar
 ```math
 V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]
 ```
-If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density, and we use the user provided initial field values instead of a tracking solution.
+If $1 < 3 \gamma / \lambda^2$, there is no physical tracking energy density.
 ```C
-if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
-        {
-          if (pba->background_verbose > 0)
-          {
-            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
-          }
-          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
-          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
-          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
-        }
+        class_test(1. <= 3. * scf_gamma / scf_lambda / scf_lambda,
+                   pba->error_message,
+                   "No tracking attractor exists for potential %d: "
+                   "|lambda| = %e < sqrt(3*gamma) = %.4f. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) or increase |lambda|.",
+                   pba->scf_potential, fabs(scf_lambda), sqrt(3. * scf_gamma));
 ```
 Otherwise, the double exponential has early-times as well as late-times attractors:
 $\Gamma_{\phi\rightarrow0}=\frac{(1 + c3) (c2^2 + c3 c4^2)}{(-c2 - c3 c4)^2}$ and $\Gamma_{\phi\rightarrow\infty}=1$ (if $c2>c4>0$).
-However, we couldn't derive a closed-form large-field solution. We approximate one using the flatter exponential component ($\lambda = -\min(c_2, c_4)$. Besides that, we have
+However, we couldn't derive a closed-form large-field solution. We approximate one using the flatter exponential component ($\lambda = -\min(c_2, c_4)$. In that case, $c_1$ cannot be used for shooting, as $\Omega_\phi$ becomes independent of $c_1$, since $\phi_\text{ini}$ depends on $c_1$. We therefore reject this combination:
+```C
+        class_test(pba->scf_tuning_index == 0,
+                   pba->error_message,
+                   "DoubleExp potential (case 9) with attractor_ic_scf = yes: "
+                   "attractor ICs make Omega_scf(today) independent of c1 "
+                   "(tracking trajectory depends only on c2, c3, c4). "
+                   "Shooting on c1 (scf_tuning_index = 0) cannot converge. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) instead.");
+```
+Besides that, we have
 $$\rho_{\text{tracking}} = \rho_{\text{background}} \frac{3\gamma}{\lambda^2(1 - 3\gamma/\lambda^2)}$$
 and
 $$\phi_{\text{ini}}^\prime = a\sqrt{\rho_{\text{tracking}}(1 + \omega)}.$$
@@ -427,7 +439,7 @@ For $\phi_{\text{ini}}^\prime<0$, we fall back on the small field-attractor solu
 When we first implemented this, we used $`V=c_1\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)`$, yet we realised that for shooting to work, we need a shooting parameter that scales the entire potential, and we re-wrote the potential as $`V=c_1\left[\exp\left(-c_2 \phi\right) + c_3\exp\left(-c_4\phi\right)\right]`$. To facilitate the implementation of the attractor solution, we simply redefine $c_3 = c_1 \cdot c_3$ and keep the 'old' code otherwise.
 
 ```C
-      case 9: // DoubleExp
+case 9: // DoubleExp
         // scf_lambda = -(c1 * c2 + c3 * c4) / (c1 + c3);
         // printf("Double exponential potential selected for attractor ICs\n");
         c3 = c1 * c3; // For the shooting to work, we need an overall factor for the entire potential. To achieve this in the double exponential potential, I choose to put c1 in front of the sum of both exponentials. This changes the meaning of c3, which was initially implemented for the potential c1*exp(c2*phi)+c3*exp(c4*phi). Now it is c1*exp(c2*phi)+ (c1*c3)*exp(c4*phi).
@@ -435,20 +447,42 @@ When we first implemented this, we used $`V=c_1\exp\left(-c_2 \phi\right) + c_3\
           scf_lambda = -c4;
         else
           scf_lambda = -c2;
-        if (1. <= 3. * scf_gamma / scf_lambda / scf_lambda)
-        {
-          if (pba->background_verbose > 0)
-          {
-            printf("scf_lambda is too small compared to scf_gamma. The root would be negative. Using phi_ini_scf and phi_prime_ini_scf instead of tracking solution.\n");
-          }
-          /** - --> If no attractor initial conditions are assigned, gets the provided ones. */
-          pvecback_integration[pba->index_bi_phi_scf] = pba->phi_ini_scf;
-          pvecback_integration[pba->index_bi_phi_prime_scf] = pba->phi_prime_ini_scf;
-        }
-        else
+        /* KBL: DoubleExp attractor ICs + shooting on c1 is non-viable,
+           exactly as for the exponential (case 6) and Bean (case 8).
+
+           On the tracking attractor with lambda = min(c2, c4), the shallower
+           exponential dominates: V ~ c1 * exp(-lambda*phi).  The attractor IC
+           formula computes phi_ini = ln(c1 * f(lambda, gamma)) / lambda, so
+           c1 * exp(-lambda * phi_ini) = rho_tracking / g is c1-independent.
+           The steeper exponential is subdominant and its coefficient c3 is
+           already absorbed into c1*c3 above.  No late-time transition exists:
+           the field permanently tracks at Omega_phi = 3*gamma/lambda^2,
+           making the full trajectory and Omega_scf(today) c1-independent.
+
+           Unlike Bean (where c4 controls a late-time exit from tracking),
+           DoubleExp has no structural feature that breaks the c1-degeneracy.
+           Shooting on c2 or c4 (the slopes) is technically feasible but
+           physically equivalent to the pure exponential — the tracker has
+           w = w_bg at all times and never acts as dark energy.
+           Use non-tracking ICs (attractor_ic_scf = no) instead. */
+        class_test(pba->scf_tuning_index == 0,
+                   pba->error_message,
+                   "DoubleExp potential (case 9) with attractor_ic_scf = yes: "
+                   "attractor ICs make Omega_scf(today) independent of c1 "
+                   "(tracking trajectory depends only on c2, c3, c4). "
+                   "Shooting on c1 (scf_tuning_index = 0) cannot converge. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) instead.");
+        /** Reject if no tracking attractor exists (lambda^2 <= 3*gamma implies Omega_scf >= 0.5). */
+        class_test(1. <= 3. * scf_gamma / scf_lambda / scf_lambda,
+                   pba->error_message,
+                   "No tracking attractor exists for potential %d: "
+                   "|lambda| = %e < sqrt(3*gamma) = %.4f. "
+                   "Use non-tracking ICs (attractor_ic_scf = no) or increase |lambda|.",
+                   pba->scf_potential, fabs(scf_lambda), sqrt(3. * scf_gamma));
         {
           rho_tracking = rho_background * 3. * scf_gamma / (scf_lambda * scf_lambda) / (1. - 3. * scf_gamma / scf_lambda / scf_lambda);
-          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * (1. + omega_background));
+          /** See case 3 (hyperbolic) for why no subdominance check is needed. */
+          pvecback_integration[pba->index_bi_phi_prime_scf] = a * sqrt(rho_tracking * scf_gamma);
           // There is no analytic solution for the large-field attractor in this potential. It is approximated by the single exponential potential attractor.
           if (
               /* c1 > 0 branches */
@@ -476,6 +510,11 @@ When we first implemented this, we used $`V=c_1\exp\left(-c_2 \phi\right) + c_3\
                 log(
                     -2.0 * (c1 * scf_lambda * scf_lambda - 3.0 * c1 * scf_gamma) / (3.0 * scf_gamma * rho_tracking * (-1.0 + omega_background))) /
                 scf_lambda;
+            pba->attractor_regime_scf = 2; // large-field attractor (DoubleExp, approx by single exponential)
+            if (pba->background_verbose > 0)
+            {
+              printf("Large-field attractor (approximated by single exponential) is used. We assign phi_ini_scf=%e and phi_prime_ini_scf=%e.\n", pvecback_integration[pba->index_bi_phi_scf], pvecback_integration[pba->index_bi_phi_prime_scf]);
+            }
           }
           // If the conditions are not met, we assign the small field attractor solution of the double exponential to avoid NaN.
           else if (((c1 + c3) * scf_gamma * rho_tracking * (1.0 + omega_background)) /
@@ -489,11 +528,23 @@ When we first implemented this, we used $`V=c_1\exp\left(-c_2 \phi\right) + c_3\
                             (c1 * c2 + c3 * c4 + 3.0 * c1 * scf_gamma + 3.0 * c3 * scf_gamma)));
             pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c1 * c1 * c2 * c2 + 2.0 * c1 * c1 * c2 * c2 * c3 + 4.0 * c1 * c1 * c2 * c3 * c4 + 4.0 * c1 * c2 * c3 * c3 * c4 + 2.0 * c1 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 - 6.0 * c1 * c1 * c1 * scf_gamma - 18.0 * c1 * c1 * c3 * scf_gamma - 18.0 * c1 * c3 * c3 * scf_gamma - 6.0 * c3 * c3 * c3 * scf_gamma - 3.0 * c1 * c1 * scf_gamma * rho_tracking - 6.0 * c1 * c3 * scf_gamma * rho_tracking - 3.0 * c3 * c3 * scf_gamma * rho_tracking + 3.0 * c1 * c1 * scf_gamma * rho_tracking * omega_background + 6.0 * c1 * c3 * scf_gamma * rho_tracking * omega_background + 3.0 * c3 * c3 * scf_gamma * rho_tracking * omega_background) /
                                                           (2.0 * c1 * c1 * c1 * c2 * c2 * c2 + 6.0 * c1 * c1 * c2 * c2 * c3 * c4 + 6.0 * c1 * c2 * c3 * c3 * c4 * c4 + 2.0 * c3 * c3 * c3 * c4 * c4 * c4 - 6.0 * c1 * c1 * c1 * c2 * scf_gamma - 12.0 * c1 * c1 * c2 * c3 * scf_gamma - 6.0 * c1 * c2 * c3 * c3 * scf_gamma - 6.0 * c1 * c1 * c3 * c4 * scf_gamma - 12.0 * c1 * c3 * c3 * c4 * scf_gamma - 6.0 * c3 * c3 * c3 * c4 * scf_gamma);
+            pba->attractor_regime_scf = 3; // approximate small-field attractor (DoubleExp-specific)
+            if (pba->background_verbose > 0)
+            {
+              printf("Small-field attractor (DoubleExp-specific) is used. We assign phi_ini_scf=%e and phi_prime_ini_scf=%e.\n", pvecback_integration[pba->index_bi_phi_scf], pvecback_integration[pba->index_bi_phi_prime_scf]);
+            }
           }
           // If these conditions are not met, we still need to assign some value. The small-field attractor solution of the simple exponential avoids NaN. It has again the 'old' phi_prime_ini, which does not need to be changed.
           else
+          {
             pvecback_integration[pba->index_bi_phi_scf] = (2.0 * c1 * c2 * c2 - 6.0 * c1 * scf_gamma - 3.0 * scf_gamma * rho_tracking + 3.0 * scf_gamma * rho_tracking * omega_background) /
                                                           (2.0 * c1 * c2 * c2 * c2 - 6.0 * c1 * c2 * scf_gamma);
+            pba->attractor_regime_scf = 4; // small-field attractor (simple exponential)
+            if (pba->background_verbose > 0)
+            {
+              printf("Approximate small-field attractor (simple exponential) is used. We assign phi_ini_scf=%e and phi_prime_ini_scf=%e.\n", pvecback_integration[pba->index_bi_phi_scf], pvecback_integration[pba->index_bi_phi_prime_scf]);
+            }
+          }
         }
         break;
 ```
