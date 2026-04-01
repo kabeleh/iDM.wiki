@@ -20,5 +20,5 @@ The contribution is implemented in `background.c` in the `background_functions()
       }
     }
 ```
-The boundary regions w=0 and w=1/3 are smooth, there is no jump.
+The boundary regions $\omega=0$ and $\omega=1/3$ are smooth, there is no jump.
 
