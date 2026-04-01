@@ -216,3 +216,41 @@ case Omega_scf:
       }
       break;
 ```
+
+Since the rest of `CLASS` does not know about the log-shooting, the value is transformed back into the physical value in `input_try_unknown_parameters()`:
+```C
+  pfzw = (struct fzerofun_workspace *)voidpfzw;
+  /** Read input parameters */
+  // This needs to be done with enough accuracy. A standard double has a relative
+  // precision of around 1e-16, so 1e-20 should be good enough for the shooting
+  for (i = 0; i < unknown_parameters_size; i++)
+  {
+    double val = unknown_parameter[i];
+    /* KBL: If this unknown parameter is in log-space (e.g. u = log10(c1)),
+       exponentiate to get the physical value before CLASS sees it */
+    if (pfzw->shooting_log_space != NULL &&
+        pfzw->shooting_log_space[i] == _TRUE_)
+    {
+      val = pow(10.0, val);
+    }
+    class_sprintf(pfzw->fc.value[pfzw->unknown_parameters_index[i]], "%.20e", val);
+  }
+```
+
+The necessary flag (if it is a logarithmic parameter or not) is added to the `fzerofun_workspace` in `input.h`:
+```C
+struct fzerofun_workspace
+{
+  int *unknown_parameters_index;
+  struct file_content fc;
+  enum target_names *target_name;
+  double *target_value;
+  int target_size;
+  enum computation_stage required_computation_stage;
+  int *shooting_log_space; /**< KBL: array of size target_size; _TRUE_ if the
+                                corresponding unknown parameter should be
+                                exponentiated (10^u) before CLASS evaluation.
+                                Used for log-space c1 shooting with the
+                                hyperbolic SCF potential. */
+};
+```
