@@ -1,6 +1,11 @@
 # Motivation
 
-Quintessence models can exhibit tracking behaviour at early times, where the equation of state satisfies $\omega_\phi = \omega_{\text{background}}$ and the energy density **tracks** the energy density of the background, which we assume to be radiation dominated at early times in our implementation. If an attractor exists, we can solve for the initial conditions $`\phi_{\text{ini}}`$ and $`\dot{\phi}_{\text{ini}}`$. This avoids shooting and saves some computation time in the MCMC. However, as we will see, only a small subspace of parameter space allows for an attractor solution. Since the attractor solution in the `CLASS` code provides only the starting value for the scalar field $\phi_i$ and its derivative $\phi_{\text{i}}^\prime$, we broaden the scope of the attractor solutions slightly by allowing us to use an approximate solution as well, namely, if a potential can be approximated by a simple exponential potential, we use the attractor solution of the simple exponential potential for parameter combinations for which the actual attractor solution of the potential does not hold. However, also for the simple exponential potential attractor, some conditions have to be met. If those are not met, the user provided initial parameters for $\phi_{\text{i}}$ and $\phi_{\text{i}}^\prime$ are used.
+Quintessence models can exhibit tracking behaviour at early times, where the equation of state satisfies $\omega_\phi = \omega_{\text{background}}$ and the energy density **tracks** the energy density of the background, which we assume to be radiation dominated at early times in our implementation. If an attractor exists, we can solve for the initial conditions $`\phi_{\text{ini}}`$ and $`\dot{\phi}_{\text{ini}}`$.
+
+Since the attractor solution in `CLASS` provides only the starting value for the scalar field $\phi_i$ and its derivative $\phi_{\text{i}}^\prime$, we broaden the scope of the attractor solutions slightly by allowing to use an approximate solution as well, namely, if a potential can be approximated by a simple exponential potential, we use the attractor solution of the simple exponential potential for parameter combinations for which the actual attractor solution of the potential does not hold.
+
+
+
 
 # Derivation
 
@@ -31,7 +36,10 @@ A potential can have true large-field or small-field attractor solutions, as wel
 * 3: true small-field attractor
 * 4: approximate small-field attractor
 
-If, for example, the MCMC reveals that the 'best-fit' value for `attractor_regime_scf` is 2, we'd know that the large-field attractor is preferred, though the conditions for the true large-field attractor solution are not met, yet the initial conditions approximating an exponential attractor solution work well. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when a decoupling happens.
+If, for example, the MCMC reveals that the 'best-fit' value for `attractor_regime_scf` is 2, we'd know that the large-field attractor is preferred, though the conditions for the true large-field attractor solution are not met, yet the initial conditions approximating an exponential attractor solution work well. This can then be used to further investigate the tracking condition, e.g. by plotting $\Omega_\phi/\Omega_m$ or $\left(\Omega_m-\Omega_\phi\right)/\Omega_m$ over the redshift, to see when decoupling takes place.
+
+## Relation to Shooting
+All implemented dark energy potentials have an overall scaling factor $c_1$, which can be used to in a [shooting approach](https://github.com/kabeleh/iDM/wiki/Shooting) to close the energy budget of the universe. If $c_1$ is used as the shooting target, we face an issue with most of the attractor solutions, as $\phi_{ini}$ depends on $c_1$ in such a way that $d\Omega_\phi/dc_1=0$, i.e. the shooting target becomes flat and shooting fails. For example, for the exponential potential $V = c_1\exp\left(-c_2\phi\right)$, the attractor solution is $\phi = \log(f(params)/c_1)/(-c_2)$, such that $V\left(\phi_{ini}\right) = f\left(\text{params}\right)$ is independent of $c_1$. Therefore, either the slope $c_2$ must be used for shooting, or $\phi_\text{ini}$ is to be sampled, instead of using an attractor solution.
 
 ## Setup
 We first retrieve the potential parameters from the user input and set the background to be radiation dominated.
