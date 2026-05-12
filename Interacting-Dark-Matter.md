@@ -256,7 +256,7 @@ To implement this equation into `CLASS`, we have to express the equation in the 
 \dot{p} = \ddot{\delta\phi} - \dot{\Psi}\dot{\phi} -\Psi\ddot{\phi}
 ```
 ```math
-\quad=-2 \mathcal{H} p-\left(a^2V{\prime\prime}+a^2m{\prime\prime}n-\partial_i\partial^i\right)\delta\phi-a^2m\prime\delta n+3\dot{\Phi}\dot{\phi}-a^2\Psi\left(V\prime+m\prime n \right)
+\quad=-2 \mathcal{H} p-\left(a^2V{\prime\prime}+a^2m{\prime\prime}n-\partial_i\partial^i\right)\delta\phi-a^2m\prime\delta n+3\dot{\Phi}\dot{\phi}-2a^2\Psi\left(V\prime+m\prime n \right)
 ```
 This is implemented in `pertubrations.c` as 
 ```C
