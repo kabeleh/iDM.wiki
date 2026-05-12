@@ -250,13 +250,13 @@ with $\delta_n$ the dark matter number density perturbation and $h_{\mu\nu}$ the
 
 To implement this equation into `CLASS`, we have to express the equation in the Newtonian gauge. The Newtonian gauge presents the complication that a derivative of the [metric perturbation](https://github.com/kabeleh/iDM/wiki/Metric-Perturbations) $`\Psi`$ appears, which is not implemented in `CLASS`. We decided to solve this numerically, rather than changing the code about metric perturbations, and introduced the scalar field momentum $p=\dot{\delta\phi}-\Psi\dot{\phi}$. If we take the time-derivative of the scalar field momentum, we obtain $\dot{p}=\ddot{\delta\phi}-\dot{\Psi}\dot{\phi}-\Psi\ddot{\phi}$. This contains the term $\ddot{\phi}$ from our perturbed Klein–Gordon equation, and allows us to express the second-order Klein–Gordon ODE as the following system of two first-order ODEs:
 ```math
-\dot {\delta\phi} = p + \varphi\dot{\phi}
+\dot {\delta\phi} = p + \Phi\dot{\phi}
 ```
 ```math
 \dot{p} = \ddot{\delta\phi} - \dot{\Psi}\dot{\phi} -\Psi\ddot{\phi}
 ```
 ```math
-\quad=-2 \mathcal{H} p-\left(a^2V{\prime\prime}+a^2m{\prime\prime}n-\partial_i\partial^i\right)\delta\phi-a^2m\prime\delta n+3\dot{\varphi}\dot{\phi}-a^2\Psi\left(V\prime+m\prime n \right)
+\quad=-2 \mathcal{H} p-\left(a^2V{\prime\prime}+a^2m{\prime\prime}n-\partial_i\partial^i\right)\delta\phi-a^2m\prime\delta n+3\dot{\Phi}\dot{\phi}-a^2\Psi\left(V\prime+m\prime n \right)
 ```
 This is implemented in `pertubrations.c` as 
 ```C
